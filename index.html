@@ -29,7 +29,7 @@
         .offline-dot { background-color: #757575; }
         .user-item { padding: 8px 0; font-size: 17px; border-bottom: 1px solid #262626; }
         #tab-tv { width: 100%; height: 100%; display: none; justify-content: center; align-items: center; position: relative; }
-        #creator-studio { background-color: #1a1a1a; padding: 25px; border-radius: 12px; max-width: 560px; width: 92%; box-shadow: 0 0 25px rgba(0, 85, 255, 0.3); text-align: center; max-height: 92vh; overflow-y: auto; }
+        #creator-studio { background-color: #1a1a1a; padding: 25px; border-radius: 12px; max-width: 560px; width: 92%; box-shadow: 0 0 25px rgba(0, 85, 255, 0.3); text-align: center; max-height: 92vh; overflow-y: auto; display: none; }
         .file-upload-box { border: 2px dashed #444; padding: 15px; border-radius: 8px; margin: 12px 0; background: #141414; }
         .studio-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
         #studio-status { margin-top: 12px; padding: 12px; border-radius: 6px; background: #222; font-size: 14px; color: #00e676; font-weight: bold; }
@@ -39,351 +39,356 @@
         #unmute-btn { position: absolute; top: 15px; right: 15px; z-index: 30; background: #e65100; font-size: 15px; padding: 10px 18px; display: none; box-shadow: 0 0 15px rgba(230, 81, 0, 0.8); }
         #mini-switch-modal { display: none; position: absolute; top: 52px; left: 15px; width: 210px; background-color: #1c1c1c; border: 1px solid #0055ff; border-radius: 8px; padding: 14px; z-index: 35; text-align: center; }
         .tv-overlay-msg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: #050505; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 4; text-align: center; padding: 20px; }
-        #overlay-tech { background-color: #000000; z-index: 20; }
+        #overlay-tech { background-color: #000000; z-index: 20; padding: 0; }
         #overlay-searching { background-color: rgba(0, 0, 0, 0.95); z-index: 25; }
         .spinner { border: 6px solid #222; border-top: 6px solid #0055ff; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 15px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
-        #channel-banner { position: absolute; bottom: 30px; left: 30px; right: 30px; height: 70px; background-color: rgba(0, 68, 204, 0.92); border-radius: 8px; display: flex; align-items: center; justify-content: flex-start; padding-left: 25px; z-index: 6; }
+        #channel-banner { position: absolute; bottom: 30px; left: 30px; right: 30px; height: 70px; background-color: rgba(0, 68, 204, 0.92); border-radius: 8px; display: flex; align-items: center; justify-content: flex-start; padding-left: 25px; z-index: 6; pointer-events: none; transition: opacity 0.4s; }
         #channel-title { font-size: 24px; font-weight: bold; }
     </style>
 </head>
 <body>
     <div id="nickname-screen" class="auth-wrapper">
         <div class="auth-box">
-            <h2>Введите ваш ник</h2>
-            <input type="text" id="nickname-input" placeholder="Ваш ник..." autocomplete="off"><br>
+            <h2>Добро пожаловать!</h2>
+            <p style="color:#aaa; font-size:14px;">Введите ваше имя для входа на платформу</p>
+            <input type="text" id="nickname-input" placeholder="Ваш никнейм" autocomplete="off"><br>
             <button onclick="checkNickname()">Продолжить</button>
-            <div id="nick-error" class="error-msg">Пожалуйста, введите ник!</div>
+            <div id="nick-error" class="error-msg">Введите никнейм!</div>
         </div>
     </div>
 
     <div id="password-screen" class="auth-wrapper" style="display: none;">
         <div class="auth-box">
-            <h3>Доступ ограничен!</h3>
-            <p style="color: #ccc; font-size: 14px;">Чтобы мы узнали, что это вы, напишите сюда пароль:</p>
-            <input type="password" id="password-input" placeholder="Введите пароль..."><br>
+            <h2>Вход для создателя</h2>
+            <p style="color:#aaa; font-size:14px;">Введите пароль для проверки, что это вы</p>
+            <input type="password" id="password-input" placeholder="Пароль"><br>
             <button onclick="checkPassword()">Войти</button>
+            <button class="btn-neutral" onclick="backToNick()" style="margin-left: 8px;">Назад</button>
             <div id="pass-error" class="error-msg">Неверный пароль!</div>
         </div>
     </div>
 
     <div id="platform-screen">
         <div id="sidebar">
-            <div class="user-badge" id="current-user-display">Пользователь</div>
-            <button class="tab-btn active" id="btn-tab-1" onclick="switchTab(1)">1. Кто в сети / Кого немае</button>
-            <button class="tab-btn" id="btn-tab-2" onclick="switchTab(2)">2. Запустить канал по номеру</button>
+            <div class="user-badge">
+                <div style="font-size:12px; color:#888;">Вы вошли как:</div>
+                <div id="current-user-display" style="font-weight:bold; font-size:16px; margin-top:4px;"></div>
+                <button id="btn-creator-studio" class="tab-btn" onclick="openCreatorStudio()" style="display:none; margin-top:12px; background:#0055ff; color:white; text-align:center; font-weight:bold;">🎛️ Студия создателя</button>
+            </div>
+            <button id="tab-btn-online" class="tab-btn active" onclick="switchTab('online')">🟢 Онлайн</button>
+            <button id="tab-btn-tv" class="tab-btn" onclick="switchTab('tv')">📺 ТВ-каналы</button>
         </div>
 
         <div id="main-content">
             <div id="tab-online">
-                <h2>Статус пользователей</h2>
-                <div class="status-section">
-                    <h3 style="color: #00e676; margin-top: 0;">Кто в сети:</h3>
-                    <div id="online-list"></div>
-                </div>
-                <div class="status-section">
-                    <h3 style="color: #9e9e9e; margin-top: 0;">Кого немае в сети:</h3>
-                    <div id="offline-list"><div style="color: #757575; font-size: 15px;">Пока никого нет</div></div>
-                </div>
+                <div class="status-section"><h3 style="margin-top:0; color:#00e676;">В сети</h3><div id="online-list"></div></div>
+                <div class="status-section"><h3 style="margin-top:0; color:#888;">Не в сети</h3><div id="offline-list"></div></div>
             </div>
 
             <div id="tab-tv">
-                <div id="creator-studio" style="display: none;">
-                    <h2 style="margin-top:0;">🎛️ Пульт управления эфиром</h2>
+                <div id="creator-studio">
+                    <h2 style="margin-top:0;">🎛️ Студия создателя эфира</h2>
+                    <div class="studio-row">
+                        <label style="width:100%; font-size:14px; color:#aaa;">Выберите номер канала (1–50):</label>
+                        <select id="creator-channel-select" onchange="onCreatorChannelChange()"></select>
+                    </div>
+                    <div class="studio-row">
+                        <label style="width:100%; font-size:14px; color:#aaa;">Название канала:</label>
+                        <input type="text" id="creator-title-input" placeholder="Например: Єгор ТВ">
+                    </div>
                     <div class="file-upload-box">
-                        <label style="display:block; font-weight:bold;">Выберите номер канала (от 1 до 50):</label>
-                        <select id="creator-channel-select"></select>
-                        <label style="display:block; margin-top:8px; font-weight:bold;">Название в синей плашке:</label>
-                        <input type="text" id="creator-channel-name" placeholder="Впишите название эфира...">
-                        <label style="display:block; margin-top:8px; font-weight:bold;">Выберите видео:</label>
-                        <input type="file" id="creator-video-file" accept="video/*">
+                        <div style="font-size:14px; margin-bottom:8px;">Загрузить видеофайл в плеер:</div>
+                        <input type="file" id="creator-video-file" accept="video/*"><br>
+                        <button id="btn-start-stream" onclick="creatorStartStream()" style="margin-top:10px;">▶ Загрузить и Продолжить эфир</button>
                     </div>
-                    <div class="studio-row">
-                        <button id="btn-start-stream" onclick="creatorStartStream()">▶️ Запустить эфир</button>
-                        <button id="btn-stop-stream" class="btn-danger" onclick="creatorStopStream()">⏹️ Прервать канал</button>
-                    </div>
-                    <div class="studio-row">
+                    <div class="studio-row" style="margin-top:15px;">
                         <button id="btn-tech-stop" class="btn-tech" onclick="creatorTechStop()">⚠️ Остановить эфир по техническим причинам</button>
                     </div>
                     <div class="studio-row">
-                        <button id="btn-reset-afk" class="btn-neutral" onclick="creatorResetAfk()">🔄 Вернуть канал в режим АФК</button>
+                        <button id="btn-afk-stop" class="btn-danger" onclick="creatorAfkStop()">⏹ Перевести в AFK</button>
+                        <button id="btn-reboot-all" class="btn-neutral" onclick="creatorRebootAll()">🔄 Перезагрузить все каналы</button>
                     </div>
-                    <div id="studio-status">Выберите канал и видео для запуска</div>
+                    <div id="studio-status">Статус: Ожидание команды</div>
                 </div>
 
-                <div id="channel-prompt" style="display: none;">
-                    <h2>Введите номер канала (от 1 до 50)</h2>
-                    <input type="number" id="channel-input" min="1" max="50" placeholder="1-50" style="width: 120px;"><br>
+                <div id="channel-prompt">
+                    <h2 style="margin-top:0;">Введите номер канала (1–50)</h2>
+                    <input type="number" id="channel-input" min="1" max="50" value="1"><br>
                     <button onclick="startChannel()">Включить</button>
-                    <div id="tv-error" class="error-msg">Введите число от 1 до 50!</div>
+                    <div id="channel-error" class="error-msg">Введите число от 1 до 50!</div>
                 </div>
 
                 <div id="tv-player-container">
                     <button id="change-btn" onclick="toggleMiniSwitch()">Сменить канал</button>
-                    <button id="unmute-btn" onclick="enableSound()">🔊 ВКЛЮЧИТЬ ЗВУК</button>
+                    <button id="unmute-btn" onclick="unmuteAll()">🔇 Включить звук</button>
                     <div id="mini-switch-modal">
-                        <p style="margin:0 0 8px 0; font-size:13px;">Введите номер канала</p>
-                        <input type="number" id="mini-channel-input" min="1" max="50" placeholder="1-50" style="width:80%; padding:6px;">
-                        <button onclick="searchNewChannel()" style="width:100%; padding:7px;">ПОИСК</button>
+                        <div style="font-size:13px; margin-bottom:6px;">Номер канала (1–50):</div>
+                        <input type="number" id="mini-channel-input" min="1" max="50" style="width:80%;">
+                        <button onclick="miniStartChannel()" style="width:85%;">Переключить</button>
                     </div>
-                    <div id="overlay-searching" class="tv-overlay-msg">
-                        <h1 id="search-dots-text" style="font-size: 32px; letter-spacing: 3px; color: #00aaff;">ПОИСК.</h1>
-                    </div>
+                    <video id="video-player" playsinline preload="auto" onclick="toggleBanner()"><source id="video-source" src="" type="video/mp4"></video>
                     <div id="overlay-afk" class="tv-overlay-msg">
-                        <h1 style="font-size: 36px; color: #ff9800; margin-bottom: 10px;">📡 НЕТ СИГНАЛА</h1>
-                        <p style="font-size: 20px; color: #aaa;">Канал АФК — ожидайте начала трансляции создателем</p>
-                    </div>
-                    <div id="overlay-loading" class="tv-overlay-msg" style="background: #000;">
-                        <img id="loading-frame-img" src="" style="position: absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity: 0.35; filter: contrast(150%) grayscale(40%);">
-                        <div style="position: relative; z-index: 2; background: rgba(0, 0, 0, 0.78); padding: 25px 40px; border-radius: 12px; border: 2px solid #0055ff;">
-                            <div class="spinner" style="margin: 0 auto 12px auto;"></div>
-                            <h1 id="loading-search-title" style="font-size: 30px; letter-spacing: 3px; color: #00aaff; margin: 0 0 8px 0;">ПОИСК.</h1>
-                            <p id="loading-channel-preview" style="font-size: 17px; color: #fff; margin: 0 0 8px 0;">Настройка канала...</p>
-                            <p style="color: #aaa; font-size: 14px; margin: 0;">Эфир начнется через <b id="load-timer" style="color: #00e676;">15</b> сек.</p>
-                        </div>
-                    </div>
-                    <div id="overlay-interrupted" class="tv-overlay-msg" style="background-color: #000;">
-                        <h1 style="font-size: 34px; color: #ff4d4d;">Канал был прерван</h1>
-                    </div>
+                        <div style="font-size:55px; margin-bottom:15px;">💤</div>
+                        <h2 style="margin:0 0 10px 0;">Канал временно не вещает</h2>
+                        <p style="margin:0; color:#aaa;">Создатель ещё не запустил трансляцию на этом канале.</p>
                     <div id="overlay-tech" class="tv-overlay-msg">
-                        <h1 style="font-size: 30px; color: #ffffff; margin-bottom: 15px; max-width: 700px; line-height: 1.4;">Извините пожалуйста, ЭФИР был остановлен по техническим причинам</h1>
-                        <p style="font-size: 19px; color: #aaaaaa; margin-top: 0;">Пожалуйста, зайдите через 5 минут повторно</p>
-                    </div>
-                    <video id="video-player" autoplay loop playsinline><source id="video-source" src="" type="video/mp4"></video>
-                    <div id="channel-banner"><div id="channel-title">Канал 1</div></div>
+                        <div id="tech-wait-content" style="display:flex; flex-direction:column; align-items:center; padding:20px;">
+                            <div style="font-size:60px; margin-bottom:15px;">⚠️</div>
+                            <h2 style="margin:0 0 10px 0; color:#ff9100;">ТЕХНИЧЕСКИЕ НЕПОЛАДКИ</h2>
+                            <p style="margin:0; color:#ccc;">Остановка эфира по техническим причинам. Пожалуйста, подождите...</p>
+                        <video id="tech-video" src="/tech.mp4" loop playsinline style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:5;"></video>
+                    <div id="overlay-searching" class="tv-overlay-msg"><div class="spinner"></div><div id="search-text" style="font-size:18px;">Поиск сигнала...</div>
+                    <div id="channel-banner"><div id="channel-title">Канал 1</div>
                 </div>
             </div>
         </div>
     </div>
+            
+
+
+
+
+
+
+ 
     <script>
         const socket = io();
-        const ADMINS = {
-            "Єгор Windows": { pass: "19221991", role: "Создатель платформы", icon: "👑" },
-            "Проверка Канала-Подержка": { pass: "666", role: "Поддержка и проверка", icon: "🛡️" }
-        };
-        let currentUser = "", verifiedPass = "", isCreator = false, currentViewingChannel = null, pendingAdminNick = "";
-        let channelsState = {};
-        let viewerCountdownInterval = null, studioCountdownInterval = null, searchAnimationInterval = null, loadingFramesInterval = null;
+        let currentUser = "", isCreator = false, currentChannel = 1, channelsState = {};
+        let searchInterval = null, techWaitTimer = null, bannerTimeout = null;
+        const ADMINS = { "Єгор Windows": "19221991", "Проверка Канала-Подержка": "666" };
 
-        const selectEl = document.getElementById("creator-channel-select");
+        const selectEl = document.getElementById('creator-channel-select');
         for (let i = 1; i <= 50; i++) {
-            let opt = document.createElement("option");
-            opt.value = i; opt.innerText = `Канал № ${i}`;
+            const opt = document.createElement('option');
+            opt.value = i; opt.textContent = `Канал ${i}`;
             selectEl.appendChild(opt);
         }
 
-        socket.on("init_state", (data) => { channelsState = data.channelsState; renderUsersList(data.usersDb); });
-        socket.on("users_update", (usersDb) => renderUsersList(usersDb));
-        socket.on("channel_updated", ({ channelNum, data }) => {
-            channelsState[channelNum] = data;
-            if (currentViewingChannel == channelNum && !isCreator) handleChannelState(channelNum);
-        });
-
-        document.getElementById("nickname-input").addEventListener("keypress", e => { if (e.key === "Enter") checkNickname(); });
-        document.getElementById("password-input").addEventListener("keypress", e => { if (e.key === "Enter") checkPassword(); });
-        document.getElementById("channel-input").addEventListener("keypress", e => { if (e.key === "Enter") startChannel(); });
-        document.getElementById("mini-channel-input").addEventListener("keypress", e => { if (e.key === "Enter") searchNewChannel(); });
+        document.getElementById('nickname-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkNickname(); });
+        document.getElementById('password-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkPassword(); });
+        document.getElementById('channel-input').addEventListener('keypress', e => { if (e.key === 'Enter') startChannel(); });
+        document.getElementById('mini-channel-input').addEventListener('keypress', e => { if (e.key === 'Enter') miniStartChannel(); });
 
         function checkNickname() {
-            const nick = document.getElementById("nickname-input").value.trim();
-            if (!nick) { document.getElementById("nick-error").style.display = "block"; return; }
-            document.getElementById("nick-error").style.display = "none";
-            currentUser = nick;
-            if (ADMINS[nick]) {
-                pendingAdminNick = nick;
-                document.getElementById("nickname-screen").style.display = "none";
-                document.getElementById("password-screen").style.display = "flex";
-                document.getElementById("password-input").value = "";
-                document.getElementById("password-input").focus();
-            } else { isCreator = false; verifiedPass = ""; openPlatform(); }
+            const val = document.getElementById('nickname-input').value.trim();
+            if (!val) { document.getElementById('nick-error').style.display = 'block'; return; }
+            document.getElementById('nick-error').style.display = 'none';
+            currentUser = val;
+            if (ADMINS[val]) {
+                document.getElementById('nickname-screen').style.display = 'none';
+                document.getElementById('password-screen').style.display = 'flex';
+            } else { isCreator = false; openPlatform(""); }
         }
 
+        function backToNick() {
+            document.getElementById('password-screen').style.display = 'none';
+            document.getElementById('nickname-screen').style.display = 'flex';
+            document.getElementById('pass-error').style.display = 'none';
+        }
         function checkPassword() {
-            const pass = document.getElementById("password-input").value;
-            if (ADMINS[pendingAdminNick] && pass === ADMINS[pendingAdminNick].pass) {
-                document.getElementById("pass-error").style.display = "none";
-                isCreator = true; verifiedPass = pass; openPlatform();
-            } else { document.getElementById("pass-error").style.display = "block"; }
+            const pass = document.getElementById('password-input').value;
+            if (ADMINS[currentUser] && ADMINS[currentUser] === pass) {
+                document.getElementById('pass-error').style.display = 'none';
+                isCreator = true; openPlatform(pass);
+            } else { document.getElementById('pass-error').style.display = 'block'; }
         }
 
-        function openPlatform() {
-            document.getElementById("nickname-screen").style.display = "none";
-            document.getElementById("password-screen").style.display = "none";
-            document.getElementById("platform-screen").style.display = "flex";
-            const badge = document.getElementById("current-user-display");
-            if (isCreator && ADMINS[currentUser]) {
-                const info = ADMINS[currentUser];
-                badge.innerHTML = `${info.icon} <b>${currentUser}</b><br><span style="color:#00e676; font-size:12px;">${info.role}</span>`;
-                document.getElementById("creator-studio").style.display = "block";
-                document.getElementById("channel-prompt").style.display = "none";
-            } else {
-                badge.innerHTML = `👤 <b>${currentUser}</b><br><span style="color:#aaa; font-size:12px;">Зритель</span>`;
-                document.getElementById("creator-studio").style.display = "none";
-                document.getElementById("channel-prompt").style.display = "block";
+        function openPlatform(pass) {
+            document.getElementById('nickname-screen').style.display = 'none';
+            document.getElementById('password-screen').style.display = 'none';
+            document.getElementById('platform-screen').style.display = 'flex';
+            document.getElementById('current-user-display').textContent = currentUser;
+            if (isCreator) document.getElementById('btn-creator-studio').style.display = 'block';
+            socket.emit('user_login', { nick: currentUser, pass });
+        }
+
+        function renderUsersList(usersDb) {
+            const onlineList = document.getElementById('online-list');
+            const offlineList = document.getElementById('offline-list');
+            onlineList.innerHTML = ''; offlineList.innerHTML = '';
+            for (const [nick, info] of Object.entries(usersDb)) {
+                const badge = info.isCreator ? ' <span style="color:#00e676; font-size:13px;">(Создатель)</span>' : '';
+                if (info.online) onlineList.innerHTML += `<div class="user-item"><span class="status-dot online-dot"></span>${nick}${badge}</div>`;
+                else offlineList.innerHTML += `<div class="user-item"><span class="status-dot offline-dot"></span>${nick}${badge}</div>`;
             }
-            socket.emit("user_login", { nick: currentUser, pass: verifiedPass });
-        }
-        function renderUsersList(users) {
-            const onlineList = document.getElementById("online-list"), offlineList = document.getElementById("offline-list");
-            let onlineHtml = "", offlineHtml = "";
-            for (let nick in users) {
-                let icon = users[nick].isCreator ? "👑" : "👤";
-                let role = users[nick].isCreator ? " (Админ)" : "";
-                if (users[nick].online) onlineHtml += `<div class="user-item"><span class="status-dot online-dot"></span>${icon} ${nick}${role}</div>`;
-                else offlineHtml += `<div class="user-item"><span class="status-dot offline-dot"></span>${icon} ${nick}${role}</div>`;
-            }
-            onlineList.innerHTML = onlineHtml || `<div style="color: #757575; font-size: 15px;">Никого нет в сети</div>`;
-            offlineList.innerHTML = offlineHtml || `<div style="color: #757575; font-size: 15px;">Пока никого нет</div>`;
         }
 
-        function switchTab(tabNumber) {
-            const tab1 = document.getElementById("tab-online"), tab2 = document.getElementById("tab-tv");
-            const btn1 = document.getElementById("btn-tab-1"), btn2 = document.getElementById("btn-tab-2");
-            if (tabNumber === 1) { tab1.style.display = "block"; tab2.style.display = "none"; btn1.classList.add("active"); btn2.classList.remove("active"); document.getElementById("video-player").pause(); }
-            else { tab1.style.display = "none"; tab2.style.display = "flex"; btn1.classList.remove("active"); btn2.classList.add("active"); }
+        function switchTab(tab) {
+            document.getElementById('tab-online').style.display = tab === 'online' ? 'block' : 'none';
+            document.getElementById('tab-tv').style.display = tab === 'tv' ? 'flex' : 'none';
+            document.getElementById('tab-btn-online').classList.toggle('active', tab === 'online');
+            document.getElementById('tab-btn-tv').classList.toggle('active', tab === 'tv');
+            if (tab === 'tv') {
+                document.getElementById('creator-studio').style.display = 'none';
+                document.getElementById('channel-prompt').style.display = 'block';
+                document.getElementById('tv-player-container').style.display = 'none';
+            } else stopAllPlayers();
+        }
+        function openCreatorStudio() {
+            document.getElementById('tab-online').style.display = 'none';
+            document.getElementById('tab-tv').style.display = 'flex';
+            document.getElementById('tab-btn-online').classList.remove('active');
+            document.getElementById('tab-btn-tv').classList.remove('active');
+            document.getElementById('creator-studio').style.display = 'block';
+            document.getElementById('channel-prompt').style.display = 'none';
+            document.getElementById('tv-player-container').style.display = 'none';
+            stopAllPlayers(); onCreatorChannelChange();
         }
 
-        function setStudioButtonsDisabled(disabled) {
-            document.getElementById("btn-start-stream").disabled = disabled;
-            document.getElementById("btn-stop-stream").disabled = disabled;
-            document.getElementById("btn-tech-stop").disabled = disabled;
-            document.getElementById("btn-reset-afk").disabled = disabled;
+        function stopAllPlayers() {
+            clearTimeout(techWaitTimer); clearInterval(searchInterval);
+            document.getElementById('video-player').pause();
+            document.getElementById('tech-video').pause();
+        }
+
+        function onCreatorChannelChange() {
+            const ch = parseInt(selectEl.value, 10);
+            if (channelsState[ch]) document.getElementById('creator-title-input').value = channelsState[ch].channelName || `Канал ${ch}`;
         }
 
         async function creatorStartStream() {
-            const chNum = parseInt(document.getElementById("creator-channel-select").value);
-            const fileInput = document.getElementById("creator-video-file");
-            const selectedFile = fileInput.files ? fileInput.files.item(0) : null;
-            if (!selectedFile) { alert("Сначала выберите видеофайл!"); return; }
+            const ch = parseInt(selectEl.value, 10);
+            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
+            const fileInput = document.getElementById('creator-video-file');
+            const statusBox = document.getElementById('studio-status');
+            let videoUrl = channelsState[ch]?.videoUrl || '';
 
-            const customName = document.getElementById("creator-channel-name").value.trim() || `${chNum}. Прямой эфир`;
-            const statusBox = document.getElementById("studio-status");
-            setStudioButtonsDisabled(true); statusBox.style.color = "#00aaff"; statusBox.innerText = "📤 Загрузка видео на сервер...";
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('video', fileInput.files[0]);
+                statusBox.style.color = '#ffab40'; statusBox.textContent = '⏳ Загрузка видео...';
+                try {
+                    const res = await fetch('/upload', { method: 'POST', body: formData });
+                    const result = await res.json();
+                    if (result.videoUrl) videoUrl = result.videoUrl; else throw new Error();
+                } catch (e) { statusBox.style.color = '#ff4d4d'; statusBox.textContent = '❌ Ошибка загрузки!'; return; }
+            }
+            if (!videoUrl) { statusBox.style.color = '#ff4d4d'; statusBox.textContent = '❌ Выберите видеофайл!'; return; }
 
-            const formData = new FormData();
-            formData.append("video", selectedFile);
-
-            try {
-                const res = await fetch("/upload", { method: "POST", body: formData });
-                const result = await res.json();
-                socket.emit("update_channel", { channelNum: chNum, data: { status: "loading", videoUrl: result.videoUrl, channelName: customName, startTime: 0 } });
-                let sec = 15; clearInterval(studioCountdownInterval); statusBox.style.color = "#ffeb3b";
-                statusBox.innerText = `⏳ Канал ${chNum}: загрузка у зрителей... Осталось ${sec} сек.`;
-                studioCountdownInterval = setInterval(() => {
-                    sec--;
-                    if (sec > 0) statusBox.innerText = `⏳ Канал ${chNum}: загрузка у зрителей... Осталось ${sec} сек.`;
-                    else {
-                        clearInterval(studioCountdownInterval); statusBox.style.color = "#00e676";
-                        statusBox.innerText = `🔴 В ЭФИРЕ (Канал ${chNum}): «${customName}»`; setStudioButtonsDisabled(false);
-                        socket.emit("update_channel", { channelNum: chNum, data: { status: "live", videoUrl: result.videoUrl, channelName: customName, startTime: Date.now() } });
-                    }
-                }, 1000);
-            } catch (err) { alert("Ошибка загрузки видео!"); setStudioButtonsDisabled(false); }
+            socket.emit('update_channel', { channelNum: ch, data: { status: 'live', videoUrl, channelName: customName, startTime: Date.now(), techStartTime: 0 } });
+            statusBox.style.color = '#00e676'; statusBox.textContent = `✅ Эфир на Канале ${ch} запущен!`;
         }
-        function creatorStopStream() {
-            const chNum = parseInt(document.getElementById("creator-channel-select").value);
-            let sec = 15; const statusBox = document.getElementById("studio-status");
-            setStudioButtonsDisabled(true); clearInterval(studioCountdownInterval); statusBox.style.color = "#ff9800";
-            statusBox.innerText = `⚠️ Прерывание канала ${chNum} через ${sec} сек...`;
-            studioCountdownInterval = setInterval(() => {
-                sec--;
-                if (sec > 0) statusBox.innerText = `⚠️ Прерывание канала ${chNum} через ${sec} сек...`;
-                else {
-                    clearInterval(studioCountdownInterval); statusBox.style.color = "#ff4d4d"; statusBox.innerText = `⬛ Канал ${chNum} прерван.`;
-                    setStudioButtonsDisabled(false); socket.emit("update_channel", { channelNum: chNum, data: { status: "interrupted", videoUrl: "", channelName: "", startTime: 0 } });
-                }
-            }, 1000);
-        }
-
         function creatorTechStop() {
-            const chNum = parseInt(document.getElementById("creator-channel-select").value);
-            let sec = 15; const statusBox = document.getElementById("studio-status");
-            setStudioButtonsDisabled(true); clearInterval(studioCountdownInterval); statusBox.style.color = "#ff9800";
-            statusBox.innerText = `🛠️ Тех. остановка канала ${chNum} через ${sec} сек...`;
-            studioCountdownInterval = setInterval(() => {
-                sec--;
-                if (sec > 0) statusBox.innerText = `🛠️ Тех. остановка канала ${chNum} через ${sec} сек...`;
-                else {
-                    clearInterval(studioCountdownInterval); statusBox.style.color = "#ff9800"; statusBox.innerText = `⬛ На канале ${chNum} включен тех. перерыв.`;
-                    setStudioButtonsDisabled(false); socket.emit("update_channel", { channelNum: chNum, data: { status: "tech_stop", videoUrl: "", channelName: "", startTime: 0 } });
-                }
-            }, 1000);
+            const ch = parseInt(selectEl.value, 10);
+            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
+            socket.emit('update_channel', { channelNum: ch, data: { status: 'tech', videoUrl: '', channelName: customName, startTime: 0, techStartTime: Date.now() } });
+            document.getElementById('studio-status').style.color = '#ff9100';
+            document.getElementById('studio-status').textContent = `⚠️ Канал ${ch} остановлен по тех. причинам`;
         }
 
-        function creatorResetAfk() {
-            const chNum = parseInt(document.getElementById("creator-channel-select").value);
-            clearInterval(studioCountdownInterval); setStudioButtonsDisabled(false);
-            const statusBox = document.getElementById("studio-status"); statusBox.style.color = "#00e676";
-            statusBox.innerText = `Статус канала ${chNum}: Ожидает запуска (АФК)`;
-            socket.emit("update_channel", { channelNum: chNum, data: { status: "afk", videoUrl: "", channelName: `Канал ${chNum}`, startTime: 0 } });
+        function creatorAfkStop() {
+            const ch = parseInt(selectEl.value, 10);
+            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
+            socket.emit('update_channel', { channelNum: ch, data: { status: 'afk', videoUrl: '', channelName: customName, startTime: 0, techStartTime: 0 } });
+            document.getElementById('studio-status').textContent = `⏹ Канал ${ch} в AFK`;
+        }
+
+        function creatorRebootAll() {
+            socket.emit('reboot_all_channels');
+            document.getElementById('studio-status').textContent = '🔄 Все каналы перезагружены!';
         }
 
         function startChannel() {
-            const channelNum = parseInt(document.getElementById("channel-input").value);
-            if (isNaN(channelNum) || channelNum < 1 || channelNum > 50) { document.getElementById("tv-error").style.display = "block"; return; }
-            document.getElementById("tv-error").style.display = "none"; document.getElementById("channel-prompt").style.display = "none";
-            document.getElementById("tv-player-container").style.display = "block"; currentViewingChannel = channelNum; handleChannelState(channelNum);
+            const num = parseInt(document.getElementById('channel-input').value, 10);
+            if (isNaN(num) || num < 1 || num > 50) { document.getElementById('channel-error').style.display = 'block'; return; }
+            document.getElementById('channel-error').style.display = 'none';
+            currentChannel = num;
+            document.getElementById('channel-prompt').style.display = 'none';
+            document.getElementById('tv-player-container').style.display = 'block';
+            runSearchAndTune();
         }
 
         function toggleMiniSwitch() {
-            const modal = document.getElementById("mini-switch-modal");
-            modal.style.display = modal.style.display === "block" ? "none" : "block";
-            if (modal.style.display === "block") { document.getElementById("mini-channel-input").value = ""; document.getElementById("mini-channel-input").focus(); }
+            const modal = document.getElementById('mini-switch-modal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+            document.getElementById('mini-channel-input').value = currentChannel;
         }
 
-        function searchNewChannel() {
-            const newNum = parseInt(document.getElementById("mini-channel-input").value);
-            if (isNaN(newNum) || newNum < 1 || newNum > 50) { alert("Введите номер канала от 1 до 50!"); return; }
-            document.getElementById("mini-switch-modal").style.display = "none"; clearInterval(viewerCountdownInterval); clearInterval(searchAnimationInterval);
-            document.getElementById("video-player").pause(); showOverlay("overlay-searching");
-            const searchText = document.getElementById("search-dots-text"), searchWords = ["ПОИСК.", "ПОИСК..", "ПОИСК..."];
-            let step = 0; searchText.innerText = searchWords.at(0);
-            searchAnimationInterval = setInterval(() => { step = (step + 1) % searchWords.length; searchText.innerText = searchWords.at(step); }, 450);
-            setTimeout(() => { clearInterval(searchAnimationInterval); currentViewingChannel = newNum; handleChannelState(newNum); }, 2500);
+        function miniStartChannel() {
+            const num = parseInt(document.getElementById('mini-channel-input').value, 10);
+            if (isNaN(num) || num < 1 || num > 50) return;
+            currentChannel = num; document.getElementById('mini-switch-modal').style.display = 'none';
+            runSearchAndTune();
+        }
+        function runSearchAndTune() {
+            clearInterval(searchInterval); clearTimeout(techWaitTimer); hideAllOverlays();
+            const searchOverlay = document.getElementById('overlay-searching');
+            searchOverlay.style.display = 'flex';
+            setTimeout(() => { searchOverlay.style.display = 'none'; handleChannelState(channelsState[currentChannel]); }, 700);
         }
 
-        function handleChannelState(channelNum) {
-            const state = channelsState[channelNum] || { status: "afk", channelName: `Канал ${channelNum}` };
-            const player = document.getElementById("video-player");
-            clearInterval(viewerCountdownInterval); clearInterval(loadingFramesInterval);
-            document.getElementById("channel-title").innerText = state.channelName || `Канал ${channelNum}`;
-            if (state.status === "afk") { player.pause(); showOverlay("overlay-afk"); }
-            else if (state.status === "loading") {
-                player.pause(); showOverlay("overlay-loading");
-                document.getElementById("loading-channel-preview").innerText = "Подключение: " + (state.channelName || `Канал ${channelNum}`);
-                const tvFrames = ["https://unsplash.com", "https://unsplash.com", "https://unsplash.com", "https://unsplash.com"];
-                const searchWords = ["ПОИСК.", "ПОИСК..", "ПОИСК..."];
-                let frameIdx = 0; const imgEl = document.getElementById("loading-frame-img"), titleEl = document.getElementById("loading-search-title");
-                imgEl.src = tvFrames.at(0); titleEl.innerText = searchWords.at(0);
-                loadingFramesInterval = setInterval(() => { frameIdx++; imgEl.src = tvFrames.at(frameIdx % tvFrames.length); titleEl.innerText = searchWords.at(frameIdx % searchWords.length); }, 500);
-                let sec = 15; document.getElementById("load-timer").innerText = sec;
-                viewerCountdownInterval = setInterval(() => {
-                    sec--;
-                    if (sec > 0) document.getElementById("load-timer").innerText = sec;
-                    else { clearInterval(viewerCountdownInterval); clearInterval(loadingFramesInterval); hideAllOverlays(); playVideoUrl(state.videoUrl, state.startTime); }
-                }, 1000);
-            } else if (state.status === "live") { hideAllOverlays(); playVideoUrl(state.videoUrl, state.startTime); }
-            else if (state.status === "interrupted") { player.pause(); player.src = ""; showOverlay("overlay-interrupted"); }
-            else if (state.status === "tech_stop") { player.pause(); player.src = ""; showOverlay("overlay-tech"); }
+        function handleChannelState(data) {
+            if (!data || document.getElementById('tv-player-container').style.display !== 'block') return;
+            const player = document.getElementById('video-player');
+            const techVideo = document.getElementById('tech-video');
+            const techWait = document.getElementById('tech-wait-content');
+            clearTimeout(techWaitTimer);
+            showBanner(data.channelName || `Канал ${currentChannel}`);
+
+            if (data.status === 'tech') {
+                hideAllOverlays(); player.pause();
+                document.getElementById('overlay-tech').style.display = 'flex';
+                const startInfiniteTechVideo = () => {
+                    techWait.style.display = 'none'; techVideo.style.display = 'block';
+                    techVideo.muted = player.muted;
+                    techVideo.play().catch(() => { techVideo.muted = true; techVideo.play().catch(() => {}); document.getElementById('unmute-btn').style.display = 'block'; });
+                };
+                const elapsedSec = (Date.now() - (data.techStartTime || Date.now())) / 1000;
+                if (elapsedSec < 15) {
+                    techVideo.pause(); techVideo.style.display = 'none'; techWait.style.display = 'flex';
+                    techWaitTimer = setTimeout(startInfiniteTechVideo, (15 - elapsedSec) * 1000);
+                } else startInfiniteTechVideo();
+            } else if (data.status === 'live' && data.videoUrl) {
+                techVideo.pause(); techVideo.style.display = 'none'; hideAllOverlays();
+                playVideo(data.videoUrl, data.startTime);
+            } else {
+                techVideo.pause(); techVideo.style.display = 'none'; hideAllOverlays(); player.pause();
+                document.getElementById('overlay-afk').style.display = 'flex';
+            }
+        }
+        function playVideo(url, startTime = 0) {
+            const player = document.getElementById('video-player');
+            const source = document.getElementById('video-source');
+            if (!source.src.endsWith(url)) { source.src = url; player.load(); }
+            const syncAndPlay = () => {
+                if (startTime > 0 && player.duration && isFinite(player.duration)) {
+                    const offset = ((Date.now() - startTime) / 1000) % player.duration;
+                    if (offset > 0) player.currentTime = offset;
+                }
+                player.muted = false;
+                player.play().catch(() => { player.muted = true; player.play().catch(() => {}); document.getElementById('unmute-btn').style.display = 'block'; });
+            };
+            if (player.readyState >= 1) syncAndPlay(); else player.onloadedmetadata = syncAndPlay;
         }
 
-        function playVideoUrl(url, startTime = 0) {
-            const player = document.getElementById("video-player"), source = document.getElementById("video-source"), unmuteBtn = document.getElementById("unmute-btn");
-            source.src = url; player.muted = false; player.volume = 1.0; player.load();
-            player.onloadedmetadata = function() { if (startTime > 0 && player.duration) player.currentTime = ((Date.now() - startTime) / 1000) % player.duration; };
-            player.onclick = function() { if (player.muted) enableSound(); };
-            player.play().then(() => { unmuteBtn.style.display = player.muted ? "block" : "none"; }).catch(() => { player.muted = true; player.play(); unmuteBtn.style.display = "block"; });
+        function unmuteAll() {
+            const p = document.getElementById('video-player'), t = document.getElementById('tech-video');
+            p.muted = false; t.muted = false;
+            document.getElementById('unmute-btn').style.display = 'none';
         }
 
-        function enableSound() { const player = document.getElementById("video-player"); player.muted = false; player.volume = 1.0; document.getElementById("unmute-btn").style.display = "none"; }
-        function showOverlay(id) { hideAllOverlays(); document.getElementById(id).style.display = "flex"; }
+        function showBanner(title) {
+            const banner = document.getElementById('channel-banner');
+            document.getElementById('channel-title').textContent = `Канал ${currentChannel} • ${title}`;
+            banner.style.opacity = '1'; clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => { banner.style.opacity = '0'; }, 5000);
+        }
+
+        function toggleBanner() {
+            const b = document.getElementById('channel-banner');
+            b.style.opacity = b.style.opacity === '0' ? '1' : '0';
+        }
+
         function hideAllOverlays() {
-            clearInterval(loadingFramesInterval);
-            document.getElementById("overlay-searching").style.display = "none"; document.getElementById("overlay-afk").style.display = "none";
-            document.getElementById("overlay-loading").style.display = "none"; document.getElementById("overlay-interrupted").style.display = "none";
-            document.getElementById("overlay-tech").style.display = "none";
+            ['overlay-afk', 'overlay-tech', 'overlay-searching'].forEach(id => document.getElementById(id).style.display = 'none');
         }
+
+        socket.on('init_state', d => { channelsState = d.channelsState || {}; renderUsersList(d.usersDb || {}); });
+        socket.on('users_update', u => renderUsersList(u));
+        socket.on('channel_updated', ({ channelNum, data }) => { channelsState[channelNum] = data; if (channelNum === currentChannel) handleChannelState(data); });
+        socket.on('all_channels_rebooted', s => { channelsState = s; handleChannelState(channelsState[currentChannel]); });
     </script>
 </body>
 </html>
