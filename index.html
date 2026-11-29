@@ -389,6 +389,64 @@
         socket.on('users_update', u => renderUsersList(u));
         socket.on('channel_updated', ({ channelNum, data }) => { channelsState[channelNum] = data; if (channelNum === currentChannel) handleChannelState(data); });
         socket.on('all_channels_rebooted', s => { channelsState = s; handleChannelState(channelsState[currentChannel]); });
+              function handleChannelState(data) {
+            if (!data || document.getElementById('tv-player-container').style.display !== 'block') return;
+            const player = document.getElementById('video-player');
+            const source = document.getElementById('video-source');
+            const techVideo = document.getElementById('tech-video');
+            const techWait = document.getElementById('tech-wait-content');
+            clearTimeout(techWaitTimer);
+            showBanner(data.channelName || `Канал ${currentChannel}`);
+
+            if (data.status === 'tech') {
+                player.pause();
+                player.muted = true;
+                source.src = '';
+                player.load();
+
+                hideAllOverlays();
+                document.getElementById('overlay-tech').style.display = 'flex';
+
+                const startInfiniteTechVideo = () => {
+                    techWait.style.display = 'none';
+                    techVideo.style.display = 'block';
+                    techVideo.loop = true;
+                    techVideo.onended = () => { techVideo.currentTime = 0; techVideo.play().catch(() => {}); };
+                    techVideo.currentTime = 0;
+                    techVideo.muted = false;
+                    techVideo.play().catch(() => {
+                        techVideo.muted = true;
+                        techVideo.play().catch(() => {});
+                        document.getElementById('unmute-btn').style.display = 'block';
+                    });
+                };
+
+                const elapsedSec = (Date.now() - (data.techStartTime || Date.now())) / 1000;
+                if (elapsedSec < 15) {
+                    techVideo.pause();
+                    techVideo.style.display = 'none';
+                    techWait.style.display = 'flex';
+                    techWaitTimer = setTimeout(startInfiniteTechVideo, (15 - elapsedSec) * 1000);
+                } else {
+                    startInfiniteTechVideo();
+                }
+
+            } else if (data.status === 'live' && data.videoUrl) {
+                techVideo.pause();
+                techVideo.style.display = 'none';
+                hideAllOverlays();
+                playVideo(data.videoUrl, data.startTime);
+
+            } else {
+                techVideo.pause();
+                techVideo.style.display = 'none';
+                hideAllOverlays();
+                player.pause();
+                source.src = '';
+                player.load();
+                document.getElementById('overlay-afk').style.display = 'flex';
+            }
+        }
     </script>
 </body>
 </html>
