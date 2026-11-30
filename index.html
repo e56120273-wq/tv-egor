@@ -189,7 +189,7 @@
 
             if (fileInput.files.length > 0) {
                 const formData = new FormData();
-                formData.append('video', fileInput.files);
+                formData.append('video', fileInput.files.item(0));
                 statusBox.style.color = '#ffab40'; statusBox.textContent = '⏳ Загрузка видео...';
                 try {
                     const res = await fetch('/upload', { method: 'POST', body: formData });
