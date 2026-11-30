@@ -314,3 +314,47 @@
                 document.getElementById('overlay-afk').style.display = 'flex';
             }
         }
+        function playVideo(url, startTime = 0) {
+            const p = document.getElementById('video-player');
+            const s = document.getElementById('video-source');
+            if (!s.src.endsWith(url)) { s.src = url; p.load(); }
+            const go = () => {
+                if (startTime > 0 && p.duration && isFinite(p.duration)) {
+                    const off = ((Date.now() - startTime) / 1000) % p.duration;
+                    if (off > 0) p.currentTime = off;
+                }
+                p.muted = false;
+                p.play().catch(() => { p.muted = true; p.play().catch(() => {}); document.getElementById('unmute-btn').style.display = 'block'; });
+            };
+            if (p.readyState >= 1) go(); else p.onloadedmetadata = go;
+        }
+
+        function unmuteAll() {
+            document.getElementById('video-player').muted = false;
+            document.getElementById('tech-video').muted = false;
+            document.getElementById('unmute-btn').style.display = 'none';
+        }
+
+        function showBanner(title) {
+            const b = document.getElementById('channel-banner');
+            document.getElementById('channel-title').textContent = `Канал ${currentChannel} • ${title}`;
+            b.style.opacity = '1'; clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => { b.style.opacity = '0'; }, 5000);
+        }
+
+        function toggleBanner() {
+            const b = document.getElementById('channel-banner');
+            b.style.opacity = b.style.opacity === '0' ? '1' : '0';
+        }
+
+        function hideAllOverlays() {
+            ['overlay-afk', 'overlay-tech', 'overlay-searching'].forEach(id => document.getElementById(id).style.display = 'none');
+        }
+
+        socket.on('init_state', d => { channelsState = d.channelsState || {}; renderUsersList(d.usersDb || {}); });
+        socket.on('users_update', u => renderUsersList(u));
+        socket.on('channel_updated', ({ channelNum, data }) => { channelsState[channelNum] = data; if (channelNum === currentChannel) handleChannelState(data); });
+        socket.on('all_channels_rebooted', s => { channelsState = s; handleChannelState(channelsState[currentChannel]); });
+    </script>
+</body>
+</html>
