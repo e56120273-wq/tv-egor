@@ -403,33 +403,39 @@
     }
   }, 300);
 </script>
-<!-- ОТДЕЛЬНЫЙ НЕЗАВИСИМЫЙ БЛОК ПРОГНОЗА ПОГОДЫ СТВ -->
-<div id="stv-forecast-card" style="width: 260px; background: linear-gradient(145deg, rgba(20, 22, 30, 0.92), rgba(10, 12, 18, 0.96)); border: 1.5px solid rgba(255, 210, 125, 0.6); border-radius: 14px; padding: 14px; font-family: Arial, sans-serif; color: #FFF8E7; box-shadow: 0 8px 20px rgba(0,0,0,0.5); margin: 10px 0;">
+<!-- РЕАЛЬНЫЙ ПРОГНОЗ ПОГОДЫ СТВ (правый верхний угол, только во время видео) -->
+<div id="stv-weather-right" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999; width: 215px; background: rgba(15, 17, 24, 0.88); backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 210, 125, 0.6); border-radius: 12px; padding: 10px 12px; font-family: Arial, sans-serif; color: #FFF8E7; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.55);">
   
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 210, 125, 0.25); padding-bottom: 8px; margin-bottom: 10px;">
-    <span style="font-size: 13px; font-weight: bold; color: #FFD27D; letter-spacing: 0.5px;">📺 ПРОГНОЗ • ХАРЬКОВ</span>
-    <span id="stv-now-wind" style="font-size: 11px; color: #B8B0A0;">💨 -- м/с</span>
+  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 210, 125, 0.25); padding-bottom: 5px; margin-bottom: 7px;">
+    <span style="font-size: 11px; font-weight: bold; color: #FFD27D;">📺 ПОГОДА • ХАРЬКОВ</span>
+    <span id="stv-w-wind" style="font-size: 10px; color: #B8B0A0;">💨 -- м/с</span>
   </div>
 
-  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <span id="stv-now-icon" style="font-size: 32px;">⏳</span>
-      <div>
-        <div id="stv-now-temp" style="font-size: 26px; font-weight: 900; color: #FFD27D; line-height: 1;">--°</div>
-        <div id="stv-now-desc" style="font-size: 12px; color: #D8D0C0; margin-top: 2px;">Загрузка данных...</div>
-      </div>
+  <div style="display: flex; align-items: center; gap: 9px; margin-bottom: 8px;">
+    <span id="stv-w-icon" style="font-size: 26px;">⏳</span>
+    <div>
+      <div id="stv-w-temp" style="font-size: 20px; font-weight: 900; color: #FFD27D; line-height: 1;">--°</div>
+      <div id="stv-w-desc" style="font-size: 11px; color: #D8D0C0; margin-top: 2px;">Загрузка...</div>
     </div>
   </div>
 
-  <div id="stv-days-list" style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid rgba(255, 210, 125, 0.25); padding-top: 8px; font-size: 12px;">
-    <div style="color: #B8B0A0;">Обновляем сводку...</div>
-  </div>
-
+  <div id="stv-w-days" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255, 210, 125, 0.25); padding-top: 6px; font-size: 11px;"></div>
 </div>
 
 <script>
   (function() {
-    function getWeatherInfo(code) {
+    // 1. Показываем прогноз только когда идёт видео (не мешает плееру)
+    setInterval(function() {
+      var video = document.querySelector('video');
+      var box = document.getElementById('stv-weather-right');
+      if (video && box) {
+        var playing = !video.paused && !video.ended && video.offsetParent !== null;
+        box.style.display = playing ? 'block' : 'none';
+      }
+    }, 400);
+
+    // 2. Расшифровка кодов погоды
+    function getInfo(code) {
       if (code === 0) return { icon: '☀️', text: 'Ясно' };
       if (code >= 1 && code <= 3) return { icon: '⛅', text: 'Облачно' };
       if (code >= 45 && code <= 48) return { icon: '🌫️', text: 'Туман' };
@@ -439,49 +445,43 @@
       return { icon: '🌤️', text: 'Переменно' };
     }
 
-    async function loadStvRealForecast() {
+    // 3. Загрузка реального прогноза на 3 дня
+    async function fetchRealWeather() {
       try {
-        const url = 'https://open-meteo.com';
-        const res = await fetch(url);
-        const data = await res.json();
+        var api = 'https://open-meteo.com';
+        var response = await fetch(api);
+        var data = await response.json();
 
-        const now = data.current_weather;
-        const nowInfo = getWeatherInfo(now.weathercode);
-        const nowTemp = Math.round(now.temperature);
-        const windSpeed = Math.round(now.windspeed / 3.6);
+        var cur = data.current_weather;
+        var info = getInfo(cur.weathercode);
+        var temp = Math.round(cur.temperature);
+        var wind = Math.round(cur.windspeed / 3.6);
 
-        document.getElementById('stv-now-icon').textContent = nowInfo.icon;
-        document.getElementById('stv-now-temp').textContent = (nowTemp > 0 ? '+' : '') + nowTemp + '°C';
-        document.getElementById('stv-now-desc').textContent = nowInfo.text;
-        document.getElementById('stv-now-wind').textContent = `💨 ${windSpeed} м/с`;
+        document.getElementById('stv-w-icon').textContent = info.icon;
+        document.getElementById('stv-w-temp').textContent = (temp > 0 ? '+' : '') + temp + '°C';
+        document.getElementById('stv-w-desc').textContent = info.text;
+        document.getElementById('stv-w-wind').textContent = '💨 ' + wind + ' м/с';
 
-        const dayNames = ['Сегодня', 'Завтра', 'Послезавтра'];
-        const daysContainer = document.getElementById('stv-days-list');
-        daysContainer.innerHTML = '';
+        var labels = ['Сегодня', 'Завтра', 'Послезавтра'];
+        var list = document.getElementById('stv-w-days');
+        list.innerHTML = '';
 
-        for (let i = 0; i < 3; i++) {
-          const dCode = data.daily.weathercode[i];
-          const dMax = Math.round(data.daily.temperature_2m_max[i]);
-          const dMin = Math.round(data.daily.temperature_2m_min[i]);
-          const info = getWeatherInfo(dCode);
-
-          const maxStr = (dMax > 0 ? '+' : '') + dMax + '°';
-          const minStr = (dMin > 0 ? '+' : '') + dMin + '°';
-
-          daysContainer.innerHTML += `
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="color: #E0D8C8; width: 85px;">${dayNames[i]}</span>
-              <span>${info.icon}</span>
-              <span style="font-weight: bold; color: #FFD27D;">${maxStr} <span style="color: #8E887C; font-weight: normal;">/ ${minStr}</span></span>
-            </div>
-          `;
+        for (var i = 0; i < 3; i++) {
+          var dInfo = getInfo(data.daily.weathercode[i]);
+          var tMax = Math.round(data.daily.temperature_2m_max[i]);
+          var tMin = Math.round(data.daily.temperature_2m_min[i]);
+          list.innerHTML += '<div style="display:flex;justify-content:space-between;">' +
+            '<span style="color:#E0D8C8;">' + labels[i] + '</span>' +
+            '<span>' + dInfo.icon + '</span>' +
+            '<span style="color:#FFD27D;font-weight:bold;">' + (tMax > 0 ? '+' : '') + tMax + '° / ' + (tMin > 0 ? '+' : '') + tMin + '°</span>' +
+          '</div>';
         }
       } catch (e) {
-        document.getElementById('stv-now-desc').textContent = 'Ошибка сети';
+        document.getElementById('stv-w-desc').textContent = 'Нет связи';
       }
     }
 
-    loadStvRealForecast();
-    setInterval(loadStvRealForecast, 900000);
+    fetchRealWeather();
+    setInterval(fetchRealWeather, 900000);
   })();
 </script>
