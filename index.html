@@ -358,8 +358,8 @@
     </script>
 </body>
 </html>
-<!-- Полный блок: 3D-логотип СТВ (все буквы плотно склеены) -->
-<div id="stv-logo" style="display: none; position: fixed; top: 55px; left: 265px; z-index: 9999; opacity: 0.9; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
+<!-- НОВОГОДНИЙ И РОЖДЕСТВЕНСКИЙ 3D-ЛОГОТИП СТВ (поза и буквы без изменений) -->
+<div id="stv-logo" style="display: none; position: fixed; top: 55px; left: 265px; z-index: 9999; opacity: 0.95; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
   <svg width="150" height="120" viewBox="0 0 260 200" xmlns="http://w3.org">
     <defs>
       <linearGradient id="gold-face" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -371,24 +371,63 @@
         <stop offset="0%" stop-color="#C86D14" />
         <stop offset="100%" stop-color="#5C2A02" />
       </linearGradient>
+      <linearGradient id="snow-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="100%" stop-color="#CBE8FF" />
+      </linearGradient>
+      <linearGradient id="santa-red" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FF3B3B" />
+        <stop offset="100%" stop-color="#9E0B0B" />
+      </linearGradient>
     </defs>
 
-    <!-- БУКВА Т -->
+    <!-- БУКВА Т (координаты без изменений) -->
     <g transform="translate(82, 32)">
       <path d="M 16,16 L 96,16 L 96,42 L 70,42 L 70,106 L 42,106 L 42,42 L 16,42 Z" fill="url(#gold-side)" />
       <path d="M 8,8 L 88,8 L 88,34 L 62,34 L 62,98 L 34,98 L 34,34 L 8,34 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
+      <!-- Снежная шапка на букве Т -->
+      <path d="M 6,9 Q 30,2 50,7 Q 70,2 90,9 C 92,15 86,18 80,14 C 74,21 67,13 60,15 C 52,22 43,13 33,15 C 23,21 13,15 6,9 Z" fill="url(#snow-grad)" />
     </g>
 
-    <!-- БУКВА С (придвинута вплотную к Т) -->
+    <!-- Новогодний колпак Санты на углу буквы Т -->
+    <g transform="translate(132, 6)">
+      <path d="M 6,32 C 12,12 32,4 50,16 C 42,20 38,26 38,34 Z" fill="url(#santa-red)" stroke="#7A0000" stroke-width="1" />
+      <rect x="3" y="29" width="38" height="9" rx="4.5" fill="#FFFFFF" stroke="#D8EEFF" stroke-width="1" />
+      <circle cx="52" cy="17" r="6" fill="#FFFFFF" stroke="#D8EEFF" stroke-width="1" />
+    </g>
+
+    <!-- БУКВА С (координаты без изменений) -->
     <g transform="translate(24, 52)">
       <path d="M 73,23 C 38,23 18,43 18,73 C 18,103 38,123 73,123 L 73,96 C 53,96 45,86 45,73 C 45,60 53,50 73,50 Z" fill="url(#gold-side)" />
       <path d="M 65,15 C 30,15 10,35 10,65 C 10,95 30,115 65,115 L 65,88 C 45,88 37,78 37,65 C 37,52 45,42 65,42 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
+      <!-- Снежная шапка на дуге С -->
+      <path d="M 14,42 C 19,21 40,12 67,14 C 69,20 63,23 57,20 C 46,19 32,23 24,35 C 21,42 15,45 14,42 Z" fill="url(#snow-grad)" />
     </g>
 
-    <!-- БУКВА В -->
+    <!-- БУКВА В (координаты без изменений) -->
     <g transform="translate(135, 58)">
       <path d="M 18,18 L 62,18 C 82,18 93,29 93,43 C 93,53 86,61 76,64 C 88,67 96,76 96,88 C 96,104 84,115 62,115 L 18,115 Z" fill="url(#gold-side)" />
       <path d="M 10,10 L 54,10 C 74,10 85,21 85,35 C 85,45 78,53 68,56 C 80,59 88,68 88,80 C 88,96 76,107 54,107 L 10,107 Z M 34,29 L 34,46 L 49,46 C 56,46 60,43 60,37 C 60,32 56,29 49,29 Z M 34,65 L 34,87 L 51,87 C 59,87 63,83 63,77 C 63,70 59,65 51,65 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
+      <!-- Снежная шапка на верхней части В -->
+      <path d="M 8,11 Q 34,4 62,11 C 65,16 59,19 52,16 C 43,20 33,15 23,17 C 16,20 9,16 8,11 Z" fill="url(#snow-grad)" />
+    </g>
+
+    <!-- Рождественский остролист с красными ягодами внизу справа -->
+    <g transform="translate(202, 146)">
+      <path d="M 0,10 C -8,2 -16,4 -18,12 C -10,14 -4,14 0,10 Z" fill="#1E823B" stroke="#0E4D20" stroke-width="1" />
+      <path d="M 2,10 C 10,2 18,4 20,12 C 12,14 6,14 2,10 Z" fill="#259E48" stroke="#0E4D20" stroke-width="1" />
+      <circle cx="-2" cy="11" r="3.5" fill="#FF2A2A" />
+      <circle cx="4" cy="11" r="3.5" fill="#FF2A2A" />
+      <circle cx="1" cy="7" r="3.5" fill="#FF5252" />
+    </g>
+
+    <!-- Снежинки вокруг логотипа -->
+    <g stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.9">
+      <path d="M 24,42 L 24,54 M 18,48 L 30,48 M 20,44 L 28,52 M 28,44 L 20,52" />
+      <path d="M 232,68 L 232,78 M 227,73 L 237,73 M 229,70 L 235,76 M 235,70 L 229,76" />
+      <circle cx="72" cy="28" r="2" fill="#FFFFFF" stroke="none" />
+      <circle cx="220" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
+      <circle cx="32" cy="158" r="1.8" fill="#FFFFFF" stroke="none" />
     </g>
   </svg>
 </div>
@@ -403,6 +442,7 @@
     }
   }, 300);
 </script>
+
 <!-- РЕАЛЬНЫЙ ПРОГНОЗ ПОГОДЫ СТВ (правый верхний угол, только во время видео) -->
 <div id="stv-weather-right" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999; width: 215px; background: rgba(15, 17, 24, 0.88); backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 210, 125, 0.6); border-radius: 12px; padding: 10px 12px; font-family: Arial, sans-serif; color: #FFF8E7; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.55);">
   
