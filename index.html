@@ -358,8 +358,8 @@
     </script>
 </body>
 </html>
-<!-- 3D-логотип СТВ (вставить в низ index перед </body>) -->
-<div id="stv-logo" style="display: none; position: absolute; top: 25px; left: 265px; z-index: 100; opacity: 0.9; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
+<!-- 3D-логотип СТВ (опущен ниже кнопки, буква Т прижата к С и В) -->
+<div id="stv-logo" style="display: none; position: absolute; top: 52px; left: 265px; z-index: 100; opacity: 0.9; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
   <svg width="150" height="120" viewBox="0 0 260 200" xmlns="http://w3.org">
     <defs>
       <linearGradient id="gold-face" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -373,8 +373,8 @@
       </linearGradient>
     </defs>
 
-    <!-- БУКВА Т -->
-    <g transform="translate(82, 5)">
+    <!-- БУКВА Т (опущена ближе к С и В) -->
+    <g transform="translate(82, 32)">
       <path d="M 16,16 L 96,16 L 96,42 L 70,42 L 70,106 L 42,106 L 42,42 L 16,42 Z" fill="url(#gold-side)" />
       <path d="M 8,8 L 88,8 L 88,34 L 62,34 L 62,98 L 34,98 L 34,34 L 8,34 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
@@ -392,15 +392,3 @@
     </g>
   </svg>
 </div>
-
-<script>
-  // Автоматически показывает логотип, только когда идёт видео
-  setInterval(() => {
-    const video = document.querySelector('video');
-    const logo = document.getElementById('stv-logo');
-    if (video && logo) {
-      const isPlaying = !video.paused && !video.ended && video.offsetParent !== null;
-      logo.style.display = isPlaying ? 'block' : 'none';
-    }
-  }, 300);
-</script>
