@@ -358,7 +358,7 @@
     </script>
 </body>
 </html>
-<!-- Полный блок: 3D-логотип СТВ + автопоказ при видео -->
+<!-- Полный блок: 3D-логотип СТВ (все буквы плотно склеены) -->
 <div id="stv-logo" style="display: none; position: fixed; top: 55px; left: 265px; z-index: 9999; opacity: 0.9; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
   <svg width="150" height="120" viewBox="0 0 260 200" xmlns="http://w3.org">
     <defs>
@@ -379,8 +379,8 @@
       <path d="M 8,8 L 88,8 L 88,34 L 62,34 L 62,98 L 34,98 L 34,34 L 8,34 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
 
-    <!-- БУКВА С -->
-    <g transform="translate(8, 52)">
+    <!-- БУКВА С (придвинута вплотную к Т) -->
+    <g transform="translate(24, 52)">
       <path d="M 73,23 C 38,23 18,43 18,73 C 18,103 38,123 73,123 L 73,96 C 53,96 45,86 45,73 C 45,60 53,50 73,50 Z" fill="url(#gold-side)" />
       <path d="M 65,15 C 30,15 10,35 10,65 C 10,95 30,115 65,115 L 65,88 C 45,88 37,78 37,65 C 37,52 45,42 65,42 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
@@ -402,4 +402,86 @@
       logo.style.display = isPlaying ? 'block' : 'none';
     }
   }, 300);
+</script>
+<!-- ОТДЕЛЬНЫЙ НЕЗАВИСИМЫЙ БЛОК ПРОГНОЗА ПОГОДЫ СТВ -->
+<div id="stv-forecast-card" style="width: 260px; background: linear-gradient(145deg, rgba(20, 22, 30, 0.92), rgba(10, 12, 18, 0.96)); border: 1.5px solid rgba(255, 210, 125, 0.6); border-radius: 14px; padding: 14px; font-family: Arial, sans-serif; color: #FFF8E7; box-shadow: 0 8px 20px rgba(0,0,0,0.5); margin: 10px 0;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 210, 125, 0.25); padding-bottom: 8px; margin-bottom: 10px;">
+    <span style="font-size: 13px; font-weight: bold; color: #FFD27D; letter-spacing: 0.5px;">📺 ПРОГНОЗ • ХАРЬКОВ</span>
+    <span id="stv-now-wind" style="font-size: 11px; color: #B8B0A0;">💨 -- м/с</span>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span id="stv-now-icon" style="font-size: 32px;">⏳</span>
+      <div>
+        <div id="stv-now-temp" style="font-size: 26px; font-weight: 900; color: #FFD27D; line-height: 1;">--°</div>
+        <div id="stv-now-desc" style="font-size: 12px; color: #D8D0C0; margin-top: 2px;">Загрузка данных...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stv-days-list" style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid rgba(255, 210, 125, 0.25); padding-top: 8px; font-size: 12px;">
+    <div style="color: #B8B0A0;">Обновляем сводку...</div>
+  </div>
+
+</div>
+
+<script>
+  (function() {
+    function getWeatherInfo(code) {
+      if (code === 0) return { icon: '☀️', text: 'Ясно' };
+      if (code >= 1 && code <= 3) return { icon: '⛅', text: 'Облачно' };
+      if (code >= 45 && code <= 48) return { icon: '🌫️', text: 'Туман' };
+      if (code >= 51 && code <= 67) return { icon: '🌧️', text: 'Дождь' };
+      if (code >= 71 && code <= 86) return { icon: '❄️', text: 'Снег' };
+      if (code >= 95) return { icon: '⛈️', text: 'Гроза' };
+      return { icon: '🌤️', text: 'Переменно' };
+    }
+
+    async function loadStvRealForecast() {
+      try {
+        const url = 'https://open-meteo.com';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const now = data.current_weather;
+        const nowInfo = getWeatherInfo(now.weathercode);
+        const nowTemp = Math.round(now.temperature);
+        const windSpeed = Math.round(now.windspeed / 3.6);
+
+        document.getElementById('stv-now-icon').textContent = nowInfo.icon;
+        document.getElementById('stv-now-temp').textContent = (nowTemp > 0 ? '+' : '') + nowTemp + '°C';
+        document.getElementById('stv-now-desc').textContent = nowInfo.text;
+        document.getElementById('stv-now-wind').textContent = `💨 ${windSpeed} м/с`;
+
+        const dayNames = ['Сегодня', 'Завтра', 'Послезавтра'];
+        const daysContainer = document.getElementById('stv-days-list');
+        daysContainer.innerHTML = '';
+
+        for (let i = 0; i < 3; i++) {
+          const dCode = data.daily.weathercode[i];
+          const dMax = Math.round(data.daily.temperature_2m_max[i]);
+          const dMin = Math.round(data.daily.temperature_2m_min[i]);
+          const info = getWeatherInfo(dCode);
+
+          const maxStr = (dMax > 0 ? '+' : '') + dMax + '°';
+          const minStr = (dMin > 0 ? '+' : '') + dMin + '°';
+
+          daysContainer.innerHTML += `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: #E0D8C8; width: 85px;">${dayNames[i]}</span>
+              <span>${info.icon}</span>
+              <span style="font-weight: bold; color: #FFD27D;">${maxStr} <span style="color: #8E887C; font-weight: normal;">/ ${minStr}</span></span>
+            </div>
+          `;
+        }
+      } catch (e) {
+        document.getElementById('stv-now-desc').textContent = 'Ошибка сети';
+      }
+    }
+
+    loadStvRealForecast();
+    setInterval(loadStvRealForecast, 900000);
+  })();
 </script>
