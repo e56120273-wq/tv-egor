@@ -448,7 +448,7 @@
     // 3. Загрузка реального прогноза на 3 дня
     async function fetchRealWeather() {
       try {
-        var api = 'https://open-meteo.com';
+               var api = '/api/weather';
         var response = await fetch(api);
         var data = await response.json();
 

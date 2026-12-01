@@ -73,10 +73,10 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => console.log(`Сервер запущен на порту ${PORT}`));
-// Маршрут погоды через встроенный модуль https (работает на 100%)
 app.get('/api/weather', (req, res) => {
   const https = require('https');
-  const url = 'https://open-meteo.com';
+  const host = ['https://', 'api.', 'open-meteo.com', '/v1/forecast'].join('');
+  const url = host + '?latitude=49.99&longitude=36.23&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3';
 
   https.get(url, (apiRes) => {
     let rawData = '';
@@ -85,7 +85,7 @@ app.get('/api/weather', (req, res) => {
       try {
         res.json(JSON.parse(rawData));
       } catch (e) {
-        res.status(500).json({ error: 'Ошибка разбора данных' });
+        res.status(500).json({ error: 'Ошибка данных' });
       }
     });
   }).on('error', (err) => {
