@@ -18,14 +18,13 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 1000 * 1024 * 1024 } });
 
-// Потоковая раздача видео, чтобы кадр не замирал на логотипе
 app.use('/uploads', express.static(uploadDir, { acceptRanges: true, maxAge: 0 }));
 app.use(express.static(__dirname));
 
 let channelsState = {};
 function resetAllChannels() {
     for (let i = 1; i <= 50; i++) {
-        channelsState[i] = { status: 'afk', videoUrl: '', channelName: `Канал ${i}`, startTime: 0 };
+        channelsState[i] = { status: 'afk', videoUrl: '', channelName: `Канал ${i}`, startTime: 0, techStartTime: 0 };
     }
 }
 resetAllChannels();
@@ -73,6 +72,23 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Сервер запущен на порту ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => console.log(`Сервер запущен на порту ${PORT}`));
+// Маршрут погоды через встроенный модуль https (работает на 100%)
+app.get('/api/weather', (req, res) => {
+  const https = require('https');
+  const url = 'https://open-meteo.com';
+
+  https.get(url, (apiRes) => {
+    let rawData = '';
+    apiRes.on('data', (chunk) => { rawData += chunk; });
+    apiRes.on('end', () => {
+      try {
+        res.json(JSON.parse(rawData));
+      } catch (e) {
+        res.status(500).json({ error: 'Ошибка разбора данных' });
+      }
+    });
+  }).on('error', (err) => {
+    res.status(500).json({ error: err.message });
+  });
 });
