@@ -358,61 +358,49 @@
     </script>
 </body>
 </html>
-<div style="position: absolute; top: 20px; left: 20px; z-index: 100; opacity: 0.9; pointer-events: none;">
-  <svg width="150" height="130" viewBox="0 0 260 220" xmlns="http://w3.org">
+<!-- 3D-логотип СТВ (вставить в низ index перед </body>) -->
+<div id="stv-logo" style="display: none; position: absolute; top: 25px; left: 265px; z-index: 100; opacity: 0.9; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
+  <svg width="150" height="120" viewBox="0 0 260 200" xmlns="http://w3.org">
     <defs>
-      <!-- Золотой градиент для передних граней -->
       <linearGradient id="gold-face" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#FFF5D6" />
         <stop offset="50%" stop-color="#FFD27D" />
         <stop offset="100%" stop-color="#E59838" />
       </linearGradient>
-      <!-- Блестящий градиент для верхних 3D-стенок -->
-      <linearGradient id="gold-top" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFAE34" />
-        <stop offset="50%" stop-color="#FFE699" />
-        <stop offset="100%" stop-color="#D97E1E" />
-      </linearGradient>
-      <!-- Тёмный градиент для бокового 3D-объёма -->
-      <linearGradient id="gold-side" x1="0%" y1="0%" x2="0%" y2="100%">
+      <linearGradient id="gold-side" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#C86D14" />
-        <stop offset="100%" stop-color="#6E3505" />
+        <stop offset="100%" stop-color="#5C2A02" />
       </linearGradient>
     </defs>
 
-    <!-- БУКВА Т (верхний центральный блок) -->
-    <g transform="translate(85, 10)">
-      <!-- 3D-глубина Т -->
-      <path d="M 10,20 L 55,0 L 110,25 L 110,45 L 85,55 L 85,115 L 40,135 L 40,75 L 10,60 Z" fill="url(#gold-side)" />
-      <!-- Верхняя блестящая крышка Т -->
-      <path d="M 10,20 L 55,0 L 110,25 L 95,32 L 70,21 L 70,85 L 40,98 L 40,34 L 10,20 Z" fill="url(#gold-top)" stroke="#FFF8E7" stroke-width="1.5" />
-      <!-- Передняя грань Т -->
-      <path d="M 10,20 L 40,34 L 40,98 L 55,91 L 55,27 L 95,45 L 95,32 L 55,14 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="1" />
+    <!-- БУКВА Т -->
+    <g transform="translate(82, 5)">
+      <path d="M 16,16 L 96,16 L 96,42 L 70,42 L 70,106 L 42,106 L 42,42 L 16,42 Z" fill="url(#gold-side)" />
+      <path d="M 8,8 L 88,8 L 88,34 L 62,34 L 62,98 L 34,98 L 34,34 L 8,34 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
 
-    <!-- БУКВА С (левый блок) -->
-    <g transform="translate(10, 55)">
-      <!-- Внутренняя чёрная тень выреза -->
-      <path d="M 45,45 L 95,22 L 95,62 L 45,85 Z" fill="#1A120B" />
-      <!-- Верхний золотой цилиндр С -->
-      <path d="M 45,15 C 15,28 5,65 25,95 L 75,72 C 55,42 65,5 95,-8 Z" fill="url(#gold-top)" />
-      <!-- Боковая 3D-стенка С -->
-      <path d="M 55,75 L 105,52 L 105,82 L 55,105 Z" fill="url(#gold-side)" />
-      <!-- Лицевая панель С со светлой окантовкой -->
-      <path d="M 55,25 C 20,25 5,45 5,70 C 5,95 20,115 55,115 L 55,90 C 35,90 28,80 28,70 C 28,60 35,50 55,50 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" />
+    <!-- БУКВА С -->
+    <g transform="translate(8, 52)">
+      <path d="M 73,23 C 38,23 18,43 18,73 C 18,103 38,123 73,123 L 73,96 C 53,96 45,86 45,73 C 45,60 53,50 73,50 Z" fill="url(#gold-side)" />
+      <path d="M 65,15 C 30,15 10,35 10,65 C 10,95 30,115 65,115 L 65,88 C 45,88 37,78 37,65 C 37,52 45,42 65,42 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
 
-    <!-- БУКВА В (правый блок в стиле СТС с двумя дугами) -->
-    <g transform="translate(125, 65)">
-      <!-- Внутренние тёмные прорези -->
-      <path d="M 45,35 L 95,12 L 95,42 L 45,65 Z" fill="#1A120B" />
-      <path d="M 45,75 L 95,52 L 95,82 L 45,105 Z" fill="#1A120B" />
-      <!-- Верхняя 3D-крышка В -->
-      <path d="M 35,15 L 85,-8 C 110,-8 125,8 125,25 L 75,48 C 75,31 60,15 35,15 Z" fill="url(#gold-top)" />
-      <!-- Правая 3D-стенка В -->
-      <path d="M 75,48 L 125,25 C 135,45 130,85 110,105 L 60,128 C 80,108 85,68 75,48 Z" fill="url(#gold-side)" />
-      <!-- Лицевая панель В (фирменная скруглённая форма) -->
-      <path d="M 15,15 L 55,15 C 75,15 85,26 85,40 C 85,50 78,58 68,61 C 80,64 88,73 88,85 C 88,101 76,112 55,112 L 15,112 Z M 38,34 L 38,51 L 52,51 C 59,51 63,48 63,42 C 63,37 59,34 52,34 Z M 38,70 L 38,92 L 54,92 C 62,92 66,88 66,82 C 66,75 62,70 54,70 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" />
+    <!-- БУКВА В -->
+    <g transform="translate(135, 58)">
+      <path d="M 18,18 L 62,18 C 82,18 93,29 93,43 C 93,53 86,61 76,64 C 88,67 96,76 96,88 C 96,104 84,115 62,115 L 18,115 Z" fill="url(#gold-side)" />
+      <path d="M 10,10 L 54,10 C 74,10 85,21 85,35 C 85,45 78,53 68,56 C 80,59 88,68 88,80 C 88,96 76,107 54,107 L 10,107 Z M 34,29 L 34,46 L 49,46 C 56,46 60,43 60,37 C 60,32 56,29 49,29 Z M 34,65 L 34,87 L 51,87 C 59,87 63,83 63,77 C 63,70 59,65 51,65 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
     </g>
   </svg>
 </div>
+
+<script>
+  // Автоматически показывает логотип, только когда идёт видео
+  setInterval(() => {
+    const video = document.querySelector('video');
+    const logo = document.getElementById('stv-logo');
+    if (video && logo) {
+      const isPlaying = !video.paused && !video.ended && video.offsetParent !== null;
+      logo.style.display = isPlaying ? 'block' : 'none';
+    }
+  }, 300);
+</script>
