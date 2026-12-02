@@ -525,3 +525,85 @@
     setInterval(fetchRealWeather, 900000);
   })();
 </script>
+<!-- ИКОНКА ПРИЛОЖЕНИЯ ИЗ ФАЙЛА "ПЕРВЫЙ ЛОГОТИП СТВ" НА ТЁМНО-СЕРОМ ФОНЕ -->
+<script>
+  (function() {
+    document.title = "СТВ";
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    // Загружаем файл "ПЕРВЫЙ ЛОГОТИП СТВ.png" из папки public
+    img.src = encodeURI("ПЕРВЫЙ ЛОГОТИП СТВ.png");
+
+    img.onerror = function() {
+      // На случай, если картинка сохранена в формате .jpg
+      if (!img.dataset.triedJpg) {
+        img.dataset.triedJpg = "1";
+        img.src = encodeURI("ПЕРВЫЙ ЛОГОТИП СТВ.jpg");
+      }
+    };
+
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Рисуем тёмно-серый квадратный фон как на 2-й фотографии
+      ctx.fillStyle = "#3D3D3D";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 512, 512, 85);
+      ctx.fill();
+
+      // 2. Убираем светлый серый/голубой фон вокруг золотых букв СТВ
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = img.width;
+      tempCanvas.height = img.height;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.drawImage(img, 0, 0);
+
+      const imgData = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const isGold = (r > g + 18) && (r > b + 35);
+        if (!isGold) {
+          data[i + 3] = 0;
+        }
+      }
+      tCtx.putImageData(imgData, 0, 0);
+
+      // 3. Вставляем вырезанный логотип по центру тёмно-серого квадрата
+      const scale = Math.min(400 / tempCanvas.width, 400 / tempCanvas.height);
+      const w = tempCanvas.width * scale;
+      const h = tempCanvas.height * scale;
+      ctx.drawImage(tempCanvas, (512 - w) / 2, (512 - h) / 2, w, h);
+
+      const pngUrl = canvas.toDataURL('image/png');
+
+      // Ставим иконку вкладки и ярлыка
+      document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+      const link = document.createElement('link');
+      link.type = 'image/png';
+      link.rel = 'icon';
+      link.href = pngUrl;
+      document.head.appendChild(link);
+
+      // Генерируем манифест для установки приложения с именем "СТВ"
+      const manifest = {
+        name: "СТВ",
+        short_name: "СТВ",
+        start_url: window.location.origin + "/",
+        display: "standalone",
+        background_color: "#3D3D3D",
+        theme_color: "#3D3D3D",
+        icons: [{ src: pngUrl, sizes: "512x512", type: "image/png" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    };
+  })();
+</script>
