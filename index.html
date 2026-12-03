@@ -906,3 +906,170 @@
     setInterval(loadChat, 2000);
   })();
 </script>
+<!-- ОКНО ВХОДА ПО ЦЕНТРУ ЭКРАНА (ШАГ 1: НИК -> ШАГ 2: ПАРОЛЬ) -->
+<div id="stv-auth-overlay" style="position: fixed; inset: 0; background: rgba(10, 12, 16, 0.92); backdrop-filter: blur(6px); z-index: 99999; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif;">
+  <div style="background: #1a1d24; border: 1px solid #2f3542; border-radius: 16px; padding: 26px; width: 320px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); color: #fff;">
+    <div style="font-size: 22px; font-weight: bold; color: #ffd27d; margin-bottom: 6px;">📺 Вход в СТВ</div>
+    <div id="stv-auth-subtitle" style="font-size: 13px; color: #a4b0be; margin-bottom: 18px;">Шаг 1 из 2: Введите ваш ник</div>
+
+    <!-- Шаг 1: Ввод ника -->
+    <div id="stv-step-nick">
+      <input id="stv-nick-input" type="text" placeholder="Ваш ник..." maxlength="18" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: #111318; color: #fff; font-size: 14px; outline: none; margin-bottom: 14px;">
+      <button id="stv-next-btn" style="width: 100%; padding: 11px; border-radius: 10px; border: none; background: #2f80ed; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;">Далее ➔</button>
+    </div>
+
+    <!-- Шаг 2: Ввод пароля -->
+    <div id="stv-step-pass" style="display: none;">
+      <input id="stv-pass-input" type="password" placeholder="Придумайте или введите пароль..." maxlength="30" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: #111318; color: #fff; font-size: 14px; outline: none; margin-bottom: 12px;">
+      <div style="display: flex; gap: 8px;">
+        <button id="stv-back-btn" style="padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: transparent; color: #a4b0be; cursor: pointer;">← Назад</button>
+        <button id="stv-login-btn" style="flex: 1; padding: 11px; border-radius: 10px; border: none; background: #25D366; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;">Войти в эфир ✔</button>
+      </div>
+    </div>
+
+    <div id="stv-auth-error" style="color: #ff6b6b; font-size: 12px; margin-top: 12px; min-height: 16px;"></div>
+  </div>
+</div>
+
+<!-- ЧИСТЫЙ ЧАТ СТВ СЛЕВА (БЕЗ ПОЛЕЙ НИКА И ПАРОЛЯ) -->
+<div id="stv-chat-box" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+  <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a;">
+    <span style="color: #fff; font-size: 12px; font-weight: bold;">💬 Чат эфира</span>
+  </div>
+
+  <div id="stv-chat-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
+
+  <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
+    <input id="stv-chat-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
+    <button id="stv-chat-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const overlay = document.getElementById('stv-auth-overlay');
+    const subtitle = document.getElementById('stv-auth-subtitle');
+    const stepNick = document.getElementById('stv-step-nick');
+    const stepPass = document.getElementById('stv-step-pass');
+    const nickInput = document.getElementById('stv-nick-input');
+    const passInput = document.getElementById('stv-pass-input');
+    const errorBox = document.getElementById('stv-auth-error');
+
+    let savedNick = localStorage.getItem('stv_nick') || '';
+    let savedPass = localStorage.getItem('stv_pass') || '';
+
+    function showPassStep() {
+      const nick = nickInput.value.trim();
+      if (nick.length < 2) {
+        errorBox.textContent = 'Введите ник (минимум 2 буквы)!';
+        return;
+      }
+      errorBox.textContent = '';
+      stepNick.style.display = 'none';
+      stepPass.style.display = 'block';
+      subtitle.textContent = 'Шаг 2 из 2: Пароль для «' + nick + '»';
+      passInput.focus();
+    }
+
+    document.getElementById('stv-next-btn').onclick = showPassStep;
+    nickInput.onkeydown = (e) => { if (e.key === 'Enter') showPassStep(); };
+
+    document.getElementById('stv-back-btn').onclick = () => {
+      errorBox.textContent = '';
+      stepPass.style.display = 'none';
+      stepNick.style.display = 'block';
+      subtitle.textContent = 'Шаг 1 из 2: Введите ваш ник';
+    };
+
+    async function doLogin(nick, pass) {
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nick, pass })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorBox.textContent = data.error || 'Ошибка входа';
+          return false;
+        }
+        savedNick = data.nick;
+        savedPass = pass;
+        localStorage.setItem('stv_nick', savedNick);
+        localStorage.setItem('stv_pass', savedPass);
+        overlay.style.display = 'none';
+        return true;
+      } catch (e) {
+        errorBox.textContent = 'Нет связи с сервером';
+        return false;
+      }
+    }
+
+    document.getElementById('stv-login-btn').onclick = () => doLogin(nickInput.value.trim(), passInput.value.trim());
+    passInput.onkeydown = (e) => { if (e.key === 'Enter') doLogin(nickInput.value.trim(), passInput.value.trim()); };
+
+    if (savedNick && savedPass) {
+      nickInput.value = savedNick;
+      doLogin(savedNick, savedPass);
+    }
+
+    const msgInput = document.getElementById('stv-chat-input');
+    const sendBtn = document.getElementById('stv-chat-send');
+    const list = document.getElementById('stv-chat-list');
+    let lastCount = 0;
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function loadChat() {
+      try {
+        const res = await fetch('/api/chat');
+        const msgs = await res.json();
+        if (!Array.isArray(msgs)) return;
+        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
+        list.innerHTML = msgs.map(m => `
+          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
+            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
+              <span style="color: #788296;">${escapeHtml(m.time)}</span>
+            </div>
+            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        if (msgs.length !== lastCount || wasAtBottom) {
+          list.scrollTop = list.scrollHeight;
+          lastCount = msgs.length;
+        }
+      } catch (e) {}
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !savedNick) return;
+      msgInput.value = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user: savedNick, pass: savedPass, text })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 403) overlay.style.display = 'flex';
+          else alert(data.error || 'Сообщение заблокировано!');
+          return;
+        }
+        loadChat();
+      } catch (e) {}
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    loadChat();
+    setInterval(loadChat, 2000);
+  })();
+</script>
