@@ -17,8 +17,8 @@
         .error-msg { color: #ff4d4d; margin-top: 8px; display: none; font-size: 14px; }
         #platform-screen { display: none; height: 100vh; width: 100vw; }
         #sidebar { width: 260px; background-color: #141414; border-right: 1px solid #2a2a2a; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
-        .user-badge { background-color: #1f1f1f; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 15px; border-left: 4px solid #0055ff; }
-        .tab-btn { background-color: transparent; text-align: left; padding: 14px; margin-bottom: 10px; border-radius: 8px; font-size: 15px; color: #ccc; width: 100%; font-weight: normal; }
+        .user-badge { background-color: #1f1f1f; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 15px; border-left: 4px solid #0055ff; }
+        .tab-btn { background-color: transparent; text-align: left; padding: 11px 14px; margin-bottom: 6px; border-radius: 8px; font-size: 15px; color: #ccc; width: 100%; font-weight: normal; }
         .tab-btn.active { background-color: #0055ff; color: white; font-weight: bold; }
         #main-content { flex: 1; position: relative; background-color: #000; display: flex; justify-content: center; align-items: center; }
         #tab-online { width: 100%; height: 100%; padding: 30px; box-sizing: border-box; background-color: #111; overflow-y: auto; }
@@ -45,41 +45,104 @@
         video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
         #channel-banner { position: absolute; bottom: 30px; left: 30px; right: 30px; height: 70px; background-color: rgba(0, 68, 204, 0.92); border-radius: 8px; display: flex; align-items: center; justify-content: flex-start; padding-left: 25px; z-index: 85; pointer-events: none; transition: opacity 0.4s; }
         #channel-title { font-size: 24px; font-weight: bold; }
+        #stv-chat-panel { flex: 1; min-height: 0; margin-top: 8px; background: #1a1d24; border: 1px solid #2c313d; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+        #stv-chat-header { background: #222630; padding: 8px 10px; font-size: 13px; font-weight: bold; border-bottom: 1px solid #2c313d; display: flex; justify-content: space-between; align-items: center; }
+        #stv-chat-messages { flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+        .chat-bubble { background: #262b36; padding: 6px 9px; border-radius: 8px; word-wrap: break-word; }
+        .chat-meta { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px; }
+        .chat-user { color: #64b5f6; font-weight: bold; }
+        .chat-time { color: #8c96a8; }
+        #stv-chat-form { background: #222630; padding: 6px; border-top: 1px solid #2c313d; display: flex; gap: 5px; align-items: center; }
+        #stv-chat-text { flex: 1; min-width: 0; margin: 0; padding: 7px 10px; font-size: 12px; text-align: left; border-radius: 16px; border: none; background: #2e3442; color: white; outline: none; }
+        #stv-chat-send { width: 32px; height: 32px; padding: 0; border-radius: 50%; background: #25D366; color: white; font-size: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     </style>
 </head>
 <body>
-    <div id="nickname-screen" class="auth-wrapper"><div class="auth-box"><h2>Добро пожаловать на СТВ!</h2><p style="color:#aaa;font-size:14px;">Совещание Телевизионного Вещания</p><input type="text" id="nickname-input" placeholder="Ваш никнейм"><br><button onclick="checkNickname()">Продолжить</button><div id="nick-error" class="error-msg">Введите никнейм!</div></div></div>
-    <div id="password-screen" class="auth-wrapper" style="display:none;"><div class="auth-box"><h2>Вход для создателя</h2><input type="password" id="password-input" placeholder="Пароль"><br><button onclick="checkPassword()">Войти</button><button class="btn-neutral" onclick="backToNick()">Назад</button><div id="pass-error" class="error-msg">Неверный пароль!</div></div></div>
+    <div id="nickname-screen" class="auth-wrapper">
+        <div class="auth-box">
+            <h2>Добро пожаловать на СТВ!</h2>
+            <p style="color:#aaa;font-size:14px;">Совещание Телевизионного Вещания</p>
+            <input type="text" id="nickname-input" placeholder="Ваш никнейм (до 15 симв.)" maxlength="15"><br>
+            <button onclick="checkNickname()">Продолжить</button>
+            <div id="nick-error" class="error-msg">Введите никнейм!</div>
+        </div>
+    </div>
+
+    <div id="password-screen" class="auth-wrapper" style="display:none;">
+        <div class="auth-box">
+            <h2>Вход для создателя</h2>
+            <input type="password" id="password-input" placeholder="Пароль"><br>
+            <button onclick="checkPassword()">Войти</button>
+            <button class="btn-neutral" onclick="backToNick()">Назад</button>
+            <div id="pass-error" class="error-msg">Неверный пароль!</div>
+        </div>
+    </div>
+
     <div id="platform-screen">
         <div id="sidebar">
-            <div class="user-badge"><div style="font-size:12px;color:#888;">Вы вошли как:</div><div id="current-user-display" style="font-weight:bold;font-size:16px;margin-top:4px;"></div><button id="btn-creator-studio" class="tab-btn" onclick="openCreatorStudio()" style="display:none;margin-top:12px;background:#0055ff;color:white;text-align:center;font-weight:bold;">🎛️ Студия создателя</button></div>
+            <div class="user-badge">
+                <div style="font-size:12px;color:#888;">Вы вошли как:</div>
+                <div id="current-user-display" style="font-weight:bold;font-size:16px;margin-top:4px;"></div>
+                <button id="btn-creator-studio" class="tab-btn" onclick="openCreatorStudio()" style="display:none;margin-top:10px;background:#0055ff;color:white;text-align:center;font-weight:bold;">🎛️ Студия создателя</button>
+            </div>
             <button id="tab-btn-online" class="tab-btn active" onclick="switchTab('online')">🟢 Онлайн</button>
             <button id="tab-btn-tv" class="tab-btn" onclick="switchTab('tv')">📺 ТВ-каналы</button>
+
+            <div id="stv-chat-panel">
+                <div id="stv-chat-header">
+                    <span>💬 Чат эфира</span>
+                    <span style="color:#25D366;font-size:10px;">LIVE</span>
+                </div>
+                <div id="stv-chat-messages"></div>
+                <div id="stv-chat-form">
+                    <input type="text" id="stv-chat-text" placeholder="Сообщение..." maxlength="600">
+                    <button id="stv-chat-send" onclick="sendChatMsg()">➤</button>
+                </div>
+            </div>
         </div>
+
         <div id="main-content">
-            <div id="tab-online"><div class="status-section"><h3 style="margin-top:0;color:#00e676;">В сети</h3><div id="online-list"></div></div><div class="status-section"><h3 style="margin-top:0;color:#888;">Не в сети</h3><div id="offline-list"></div></div></div>
+            <div id="tab-online">
+                <div class="status-section"><h3 style="margin-top:0;color:#00e676;">В сети</h3><div id="online-list"></div></div>
+                <div class="status-section"><h3 style="margin-top:0;color:#888;">Не в сети</h3><div id="offline-list"></div></div>
+            </div>
+
             <div id="tab-tv">
                 <div id="creator-studio">
                     <h2>🎛️ Студия создателя СТВ</h2>
                     <div class="studio-row"><select id="creator-channel-select" onchange="onCreatorChannelChange()"></select></div>
                     <div class="studio-row"><input type="text" id="creator-title-input" placeholder="Название канала"></div>
-                    <div class="file-upload-box"><input type="file" id="creator-video-file" accept="video/*"><br><button id="btn-start-stream" onclick="creatorStartStream()" style="margin-top:10px;">▶ Загрузить и Продолжить эфир</button></div>
+                    <div class="file-upload-box">
+                        <input type="file" id="creator-video-file" accept="video/*"><br>
+                        <button id="btn-start-stream" onclick="creatorStartStream()" style="margin-top:10px;">▶ Загрузить и Продолжить эфир</button>
+                    </div>
                     <div class="studio-row"><button class="btn-tech" onclick="creatorTechStop()">⚠️ Остановить эфир по техническим причинам</button></div>
-                    <div class="studio-row"><button class="btn-danger" onclick="creatorAfkStop()">⏹ В AFK</button><button class="btn-neutral" onclick="creatorRebootAll()">🔄 Перезагрузить все</button></div>
-                    <div id="studio-status">Статус: Ожидание</div>
+                    <div class="studio-row">
+                        <button class="btn-danger" onclick="creatorAfk()">⏸ В AFK</button>
+                        <button class="btn-neutral" onclick="creatorRestartAll()">🔄 Перезагрузить все</button>
+                    </div>
+                    <div id="studio-status">Готово к работе</div>
                 </div>
-                <div id="channel-prompt"><h2>Введите номер канала (1–50)</h2><input type="number" id="channel-input" min="1" max="50" value="1"><br><button onclick="startChannel()">Включить</button><div id="channel-error" class="error-msg">Введите число от 1 до 50!</div></div>
+
+                <div id="channel-prompt">
+                    <h2>Выберите ТВ-канал</h2>
+                    <input type="number" id="prompt-channel-num" min="1" max="50" value="1"><br>
+                    <button onclick="watchChannelFromPrompt()">Смотреть</button>
+                </div>
+
                 <div id="tv-player-container">
-                    <button id="change-btn" onclick="toggleMiniSwitch()">Сменить канал</button>
-                    <button id="unmute-btn" onclick="unmuteAll()">🔇 Включить звук</button>
-                    <div id="mini-switch-modal"><input type="number" id="mini-channel-input" min="1" max="50" style="width:80%;"><button onclick="miniStartChannel()" style="width:85%;">Переключить</button></div>
-                    <video id="video-player" playsinline preload="auto" onclick="toggleBanner()"><source id="video-source" src="" type="video/mp4"></video>
-                    <div id="overlay-afk" class="tv-overlay-msg"><h2>💤 Канал не вещает</h2></div>
-                    <div id="overlay-tech" class="tv-overlay-msg">
-                        <div id="tech-wait-content" style="display:flex;flex-direction:column;align-items:center;"><div style="background:#ffcc00;color:#000;padding:30px 40px;border-radius:15px;font-weight:bold;box-shadow:0 0 30px rgba(255,204,0,0.6);"><h1 style="margin:0 0 10px 0;">⚠️ ТЕХНИЧЕСКИЕ НЕПОЛАДКИ</h1><p style="margin:0;font-size:18px;">Эфир временно приостановлен. Пожалуйста, подождите...</p></div></div>
-                        <video id="tech-video" src="/tech.mp4" loop playsinline preload="auto" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:60;"></video>
+                    <button id="change-btn" onclick="toggleMiniModal()">Сменить канал</button>
+                    <button id="unmute-btn" onclick="enableSound()">🔊 Включить звук</button>
+                    <div id="mini-switch-modal">
+                        <div style="font-size:13px;margin-bottom:6px;">Номер канала (1–50):</div>
+                        <input type="number" id="mini-channel-num" min="1" max="50" value="1" style="width:70%;padding:6px;margin:4px 0;"><br>
+                        <button onclick="switchChannelFromMini()" style="padding:7px 14px;font-size:13px;">Переключить</button>
                     </div>
                     <div id="overlay-searching" class="tv-overlay-msg"><div class="spinner"></div><div>Поиск сигнала...</div></div>
+                    <div id="overlay-offline" class="tv-overlay-msg"><div style="font-size:22px;color:#aaa;">📡 Канал не вещает</div></div>
+                    <div id="overlay-tech" class="tv-overlay-msg"><div style="font-size:22px;color:#ff9800;padding:20px;">⚠️ Вещание временно приостановлено по техническим причинам</div></div>
+                    <div id="overlay-afk" class="tv-overlay-msg"><div style="font-size:24px;color:#ffd54f;">⏸ Канал на паузе (AFK)</div></div>
+                    <video id="tv-video" playsinline autoplay muted></video>
                     <div id="channel-banner"><div id="channel-title">Канал 1</div></div>
                 </div>
             </div>
@@ -87,902 +150,308 @@
     </div>
     <script>
         const socket = io();
-        let currentUser = "", isCreator = false, currentChannel = 1, channelsState = {};
-        let searchInterval = null, techWaitTimer = null, bannerTimeout = null;
-        const ADMINS = { "Єгор Windows": "19221991", "Проверка Канала-Подержка": "666" };
+        let myNickname = '';
+        let isCreator = false;
+        let currentChannel = 1;
+        let channelsState = {};
+        let bannerTimer = null;
 
-        const selectEl = document.getElementById('creator-channel-select');
-        for (let i = 1; i <= 50; i++) {
-            const opt = document.createElement('option');
-            opt.value = i; opt.textContent = `Канал ${i}`;
-            selectEl.appendChild(opt);
-        }
-
-        document.getElementById('nickname-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkNickname(); });
-        document.getElementById('password-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkPassword(); });
-        document.getElementById('channel-input').addEventListener('keypress', e => { if (e.key === 'Enter') startChannel(); });
-        document.getElementById('mini-channel-input').addEventListener('keypress', e => { if (e.key === 'Enter') miniStartChannel(); });
+        const CREATOR_NAMES = ['егор windows', 'єгор windows'];
 
         function checkNickname() {
-            const val = document.getElementById('nickname-input').value.trim();
-            if (!val) { document.getElementById('nick-error').style.display = 'block'; return; }
-            document.getElementById('nick-error').style.display = 'none';
-            currentUser = val;
-            if (ADMINS[val]) {
+            const input = document.getElementById('nickname-input');
+            const nick = input.value.trim().slice(0, 15);
+            const err = document.getElementById('nick-error');
+            if (!nick) { err.style.display = 'block'; return; }
+            err.style.display = 'none';
+            myNickname = nick;
+            if (CREATOR_NAMES.includes(nick.toLowerCase())) {
                 document.getElementById('nickname-screen').style.display = 'none';
                 document.getElementById('password-screen').style.display = 'flex';
-            } else { isCreator = false; openPlatform(""); }
+            } else {
+                enterPlatform(false);
+            }
         }
 
         function backToNick() {
             document.getElementById('password-screen').style.display = 'none';
             document.getElementById('nickname-screen').style.display = 'flex';
-            document.getElementById('pass-error').style.display = 'none';
         }
 
         function checkPassword() {
             const pass = document.getElementById('password-input').value;
-            if (ADMINS[currentUser] && ADMINS[currentUser] === pass) {
-                document.getElementById('pass-error').style.display = 'none';
-                isCreator = true; openPlatform(pass);
-            } else { document.getElementById('pass-error').style.display = 'block'; }
+            const err = document.getElementById('pass-error');
+            if (!pass) { err.style.display = 'block'; return; }
+            socket.emit('creator_auth', { nickname: myNickname, password: pass }, (res) => {
+                if (res && res.ok === false) {
+                    err.style.display = 'block';
+                } else {
+                    err.style.display = 'none';
+                    enterPlatform(true);
+                }
+            });
         }
-        function openPlatform(pass) {
+
+        function enterPlatform(creatorMode) {
+            isCreator = creatorMode;
             document.getElementById('nickname-screen').style.display = 'none';
             document.getElementById('password-screen').style.display = 'none';
             document.getElementById('platform-screen').style.display = 'flex';
-            document.getElementById('current-user-display').textContent = currentUser;
-            if (isCreator) document.getElementById('btn-creator-studio').style.display = 'block';
-            socket.emit('user_login', { nick: currentUser, pass });
-        }
-
-        function renderUsersList(usersDb) {
-            const onlineList = document.getElementById('online-list');
-            const offlineList = document.getElementById('offline-list');
-            onlineList.innerHTML = ''; offlineList.innerHTML = '';
-            for (const [nick, info] of Object.entries(usersDb)) {
-                const badge = info.isCreator ? ' <span style="color:#00e676; font-size:13px;">(Создатель)</span>' : '';
-                if (info.online) onlineList.innerHTML += `<div class="user-item"><span class="status-dot online-dot"></span>${nick}${badge}</div>`;
-                else offlineList.innerHTML += `<div class="user-item"><span class="status-dot offline-dot"></span>${nick}${badge}</div>`;
+            document.getElementById('current-user-display').textContent = myNickname;
+            if (isCreator) {
+                document.getElementById('btn-creator-studio').style.display = 'block';
+                initCreatorSelect();
             }
+            socket.emit('join_platform', { nickname: myNickname, isCreator });
+            loadChat();
+            setInterval(loadChat, 2000);
         }
 
         function switchTab(tab) {
-            document.getElementById('tab-online').style.display = tab === 'online' ? 'block' : 'none';
-            document.getElementById('tab-tv').style.display = tab === 'tv' ? 'flex' : 'none';
             document.getElementById('tab-btn-online').classList.toggle('active', tab === 'online');
             document.getElementById('tab-btn-tv').classList.toggle('active', tab === 'tv');
-            if (tab === 'tv') {
-                document.getElementById('creator-studio').style.display = 'none';
+            document.getElementById('tab-online').style.display = tab === 'online' ? 'block' : 'none';
+            document.getElementById('tab-tv').style.display = tab === 'tv' ? 'flex' : 'none';
+            if (tab === 'tv' && !isCreator && document.getElementById('tv-player-container').style.display !== 'block') {
                 document.getElementById('channel-prompt').style.display = 'block';
-                document.getElementById('tv-player-container').style.display = 'none';
-            } else stopAllPlayers();
+                document.getElementById('creator-studio').style.display = 'none';
+            }
         }
 
         function openCreatorStudio() {
-            document.getElementById('tab-online').style.display = 'none';
-            document.getElementById('tab-tv').style.display = 'flex';
-            document.getElementById('tab-btn-online').classList.remove('active');
-            document.getElementById('tab-btn-tv').classList.remove('active');
-            document.getElementById('creator-studio').style.display = 'block';
+            switchTab('tv');
             document.getElementById('channel-prompt').style.display = 'none';
             document.getElementById('tv-player-container').style.display = 'none';
-            stopAllPlayers(); onCreatorChannelChange();
+            document.getElementById('creator-studio').style.display = 'block';
         }
 
-        function stopAllPlayers() {
-            clearTimeout(techWaitTimer); clearInterval(searchInterval);
-            document.getElementById('video-player').pause();
-            document.getElementById('tech-video').pause();
+        function initCreatorSelect() {
+            const sel = document.getElementById('creator-channel-select');
+            if (sel.options.length > 0) return;
+            for (let i = 1; i <= 50; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = 'Канал ' + i;
+                sel.appendChild(opt);
+            }
         }
+
         function onCreatorChannelChange() {
-            const ch = parseInt(selectEl.value, 10);
-            if (channelsState[ch]) document.getElementById('creator-title-input').value = channelsState[ch].channelName || `Канал ${ch}`;
+            const ch = document.getElementById('creator-channel-select').value;
+            const info = channelsState[ch];
+            document.getElementById('creator-title-input').value = info && info.title ? info.title : '';
         }
 
         async function creatorStartStream() {
-            const ch = parseInt(selectEl.value, 10);
-            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
+            const ch = document.getElementById('creator-channel-select').value;
+            const title = document.getElementById('creator-title-input').value.trim() || ('Канал ' + ch);
             const fileInput = document.getElementById('creator-video-file');
-            const statusBox = document.getElementById('studio-status');
-            let videoUrl = channelsState[ch]?.videoUrl || '';
+            const status = document.getElementById('studio-status');
 
-            if (fileInput.files.length > 0) {
-                const formData = new FormData();
-                formData.append('video', fileInput.files.item(0));
-                statusBox.style.color = '#ffab40'; statusBox.textContent = '⏳ Загрузка видео...';
+            if (fileInput.files && fileInput.files[0]) {
+                status.textContent = '⏳ Загрузка видео на сервер...';
+                const fd = new FormData();
+                fd.append('video', fileInput.files[0]);
+                fd.append('channel', ch);
+                fd.append('title', title);
                 try {
-                    const res = await fetch('/upload', { method: 'POST', body: formData });
-                    const result = await res.json();
-                    if (result.videoUrl) videoUrl = result.videoUrl; else throw new Error();
-                } catch (e) { statusBox.style.color = '#ff4d4d'; statusBox.textContent = '❌ Ошибка загрузки!'; return; }
+                    const res = await fetch('/upload', { method: 'POST', body: fd });
+                    if (res.ok) {
+                        status.textContent = '✅ Эфир на Канале ' + ch + ' запущен!';
+                        return;
+                    }
+                } catch (e) {}
             }
-            if (!videoUrl) { statusBox.style.color = '#ff4d4d'; statusBox.textContent = '❌ Выберите видеофайл!'; return; }
-
-            socket.emit('update_channel', { channelNum: ch, data: { status: 'live', videoUrl, channelName: customName, startTime: Date.now(), techStartTime: 0 } });
-            statusBox.style.color = '#00e676'; statusBox.textContent = `✅ Эфир на Канале ${ch} запущен!`;
+            socket.emit('start_stream', { channel: Number(ch), title });
+            status.textContent = '✅ Эфир на Канале ' + ch + ' запущен!';
         }
-
         function creatorTechStop() {
-            const ch = parseInt(selectEl.value, 10);
-            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
-            socket.emit('update_channel', { channelNum: ch, data: { status: 'tech', videoUrl: '', channelName: customName, startTime: 0, techStartTime: Date.now() } });
-            document.getElementById('studio-status').style.color = '#ff9100';
-            document.getElementById('studio-status').textContent = `⚠️ Канал ${ch} остановлен по тех. причинам`;
+            const ch = Number(document.getElementById('creator-channel-select').value);
+            socket.emit('tech_stop', { channel: ch });
+            document.getElementById('studio-status').textContent = '⚠️ Канал ' + ch + ' остановлен (тех. причины)';
         }
 
-        function creatorAfkStop() {
-            const ch = parseInt(selectEl.value, 10);
-            const customName = document.getElementById('creator-title-input').value.trim() || `Канал ${ch}`;
-            socket.emit('update_channel', { channelNum: ch, data: { status: 'afk', videoUrl: '', channelName: customName, startTime: 0, techStartTime: 0 } });
-            document.getElementById('studio-status').textContent = `⏹ Канал ${ch} в AFK`;
+        function creatorAfk() {
+            const ch = Number(document.getElementById('creator-channel-select').value);
+            socket.emit('set_afk', { channel: ch });
+            document.getElementById('studio-status').textContent = '⏸ Канал ' + ch + ' в режиме AFK';
         }
 
-        function creatorRebootAll() {
-            socket.emit('reboot_all_channels');
-            document.getElementById('studio-status').textContent = '🔄 Все каналы перезагружены!';
+        function creatorRestartAll() {
+            socket.emit('restart_all');
+            document.getElementById('studio-status').textContent = '🔄 Все каналы перезагружены';
         }
-        function startChannel() {
-            const num = parseInt(document.getElementById('channel-input').value, 10);
-            if (isNaN(num) || num < 1 || num > 50) { document.getElementById('channel-error').style.display = 'block'; return; }
-            document.getElementById('channel-error').style.display = 'none';
-            currentChannel = num;
+
+        function watchChannelFromPrompt() {
+            tuneToChannel(Number(document.getElementById('prompt-channel-num').value) || 1);
+        }
+
+        function toggleMiniModal() {
+            const m = document.getElementById('mini-switch-modal');
+            m.style.display = m.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function switchChannelFromMini() {
+            document.getElementById('mini-switch-modal').style.display = 'none';
+            tuneToChannel(Number(document.getElementById('mini-channel-num').value) || 1);
+        }
+
+        function tuneToChannel(ch) {
+            currentChannel = ch;
             document.getElementById('channel-prompt').style.display = 'none';
+            document.getElementById('creator-studio').style.display = 'none';
             document.getElementById('tv-player-container').style.display = 'block';
-            runSearchAndTune();
+            document.getElementById('overlay-searching').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('overlay-searching').style.display = 'none';
+                renderChannel(ch);
+            }, 600);
         }
 
-        function toggleMiniSwitch() {
-            const modal = document.getElementById('mini-switch-modal');
-            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
-            document.getElementById('mini-channel-input').value = currentChannel;
-        }
+        function renderChannel(ch) {
+            const info = channelsState[ch] || {};
+            const video = document.getElementById('tv-video');
+            const banner = document.getElementById('channel-banner');
+            document.getElementById('channel-title').textContent = 'Канал ' + ch + (info.title ? ' • ' + info.title : '');
+            banner.style.opacity = '1';
+            clearTimeout(bannerTimer);
+            bannerTimer = setTimeout(() => { banner.style.opacity = '0'; }, 4000);
 
-        function miniStartChannel() {
-            const num = parseInt(document.getElementById('mini-channel-input').value, 10);
-            if (isNaN(num) || num < 1 || num > 50) return;
-            currentChannel = num; document.getElementById('mini-switch-modal').style.display = 'none';
-            runSearchAndTune();
-        }
+            document.getElementById('overlay-offline').style.display = 'none';
+            document.getElementById('overlay-tech').style.display = 'none';
+            document.getElementById('overlay-afk').style.display = 'none';
 
-        function runSearchAndTune() {
-            clearInterval(searchInterval); clearTimeout(techWaitTimer); hideAllOverlays();
-            const searchOverlay = document.getElementById('overlay-searching');
-            searchOverlay.style.display = 'flex';
-            setTimeout(() => { searchOverlay.style.display = 'none'; handleChannelState(channelsState[currentChannel]); }, 700);
-        }
-        function handleChannelState(data) {
-            if (!data || document.getElementById('tv-player-container').style.display !== 'block') return;
-            const player = document.getElementById('video-player');
-            const source = document.getElementById('video-source');
-            const techVideo = document.getElementById('tech-video');
-            const overlayTech = document.getElementById('overlay-tech');
-            const techWait = document.getElementById('tech-wait-content');
-            clearTimeout(techWaitTimer);
-            showBanner(data.channelName || `Канал ${currentChannel}`);
-
-            if (data.status === 'tech') {
-                player.pause();
-                player.style.display = 'none';
-                source.src = '';
-                player.load();
-
-                hideAllOverlays();
-                overlayTech.style.display = 'flex';
-                overlayTech.style.zIndex = '50';
-
-                const startInfiniteTechVideo = () => {
-                    techWait.style.display = 'none';
-                    techVideo.style.display = 'block';
-                    techVideo.style.zIndex = '60';
-                    techVideo.loop = true;
-                    techVideo.onended = () => { techVideo.currentTime = 0; techVideo.play().catch(() => {}); };
-                    techVideo.currentTime = 0;
-                    techVideo.muted = false;
-                    techVideo.play().catch(() => {
-                        techVideo.muted = true;
-                        techVideo.play().catch(() => {});
-                        document.getElementById('unmute-btn').style.display = 'block';
-                    });
-                };
-
-                const elapsedSec = (Date.now() - (data.techStartTime || Date.now())) / 1000;
-                if (elapsedSec < 15) {
-                    techVideo.pause();
-                    techVideo.style.display = 'none';
-                    techWait.style.display = 'flex';
-                    techWaitTimer = setTimeout(startInfiniteTechVideo, (15 - elapsedSec) * 1000);
-                } else {
-                    startInfiniteTechVideo();
-                }
-
-            } else if (data.status === 'live' && data.videoUrl) {
-                techVideo.pause();
-                techVideo.style.display = 'none';
-                player.style.display = 'block';
-                hideAllOverlays();
-                playVideo(data.videoUrl, data.startTime);
-
-            } else {
-                techVideo.pause();
-                techVideo.style.display = 'none';
-                player.style.display = 'none';
-                hideAllOverlays();
-                player.pause();
-                source.src = '';
-                player.load();
+            if (info.status === 'tech') {
+                video.pause();
+                document.getElementById('overlay-tech').style.display = 'flex';
+            } else if (info.status === 'afk') {
+                video.pause();
                 document.getElementById('overlay-afk').style.display = 'flex';
+            } else if (info.videoUrl) {
+                if (!video.src.endsWith(info.videoUrl)) video.src = info.videoUrl;
+                video.play().catch(() => {});
+                if (video.muted) document.getElementById('unmute-btn').style.display = 'block';
+            } else {
+                video.pause();
+                document.getElementById('overlay-offline').style.display = 'flex';
             }
         }
-        function playVideo(url, startTime = 0) {
-            const p = document.getElementById('video-player');
-            const s = document.getElementById('video-source');
-            if (!s.src.endsWith(url)) { s.src = url; p.load(); }
-            const go = () => {
-                if (startTime > 0 && p.duration && isFinite(p.duration)) {
-                    const off = ((Date.now() - startTime) / 1000) % p.duration;
-                    if (off > 0) p.currentTime = off;
-                }
-                p.muted = false;
-                p.play().catch(() => { p.muted = true; p.play().catch(() => {}); document.getElementById('unmute-btn').style.display = 'block'; });
-            };
-            if (p.readyState >= 1) go(); else p.onloadedmetadata = go;
-        }
 
-        function unmuteAll() {
-            document.getElementById('video-player').muted = false;
-            document.getElementById('tech-video').muted = false;
+        function enableSound() {
+            const video = document.getElementById('tv-video');
+            video.muted = false;
+            video.play().catch(() => {});
             document.getElementById('unmute-btn').style.display = 'none';
         }
 
-        function showBanner(title) {
-            const b = document.getElementById('channel-banner');
-            document.getElementById('channel-title').textContent = `Канал ${currentChannel} • ${title}`;
-            b.style.opacity = '1'; clearTimeout(bannerTimeout);
-            bannerTimeout = setTimeout(() => { b.style.opacity = '0'; }, 5000);
+        socket.on('users_update', (data) => {
+            if (!data) return;
+            document.getElementById('online-list').innerHTML = (data.online || []).map(u => `<div class="user-item"><span class="status-dot online-dot"></span>${escapeHtml(u)}</div>`).join('');
+            document.getElementById('offline-list').innerHTML = (data.offline || []).map(u => `<div class="user-item"><span class="status-dot offline-dot"></span>${escapeHtml(u)}</div>`).join('');
+        });
+
+        socket.on('channels_update', (state) => {
+            channelsState = state || {};
+            if (document.getElementById('tv-player-container').style.display === 'block') {
+                renderChannel(currentChannel);
+            }
+        });
+
+        socket.on('force_reload', () => location.reload());
+
+        let lastChatLen = 0;
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         }
 
-        function toggleBanner() {
-            const b = document.getElementById('channel-banner');
-            b.style.opacity = b.style.opacity === '0' ? '1' : '0';
+        async function loadChat() {
+            try {
+                const res = await fetch('/api/simple-chat');
+                const msgs = await res.json();
+                if (!Array.isArray(msgs)) return;
+                const box = document.getElementById('stv-chat-messages');
+                const atBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 40;
+                box.innerHTML = msgs.map(m => `
+                    <div class="chat-bubble">
+                        <div class="chat-meta"><span class="chat-user">${escapeHtml(m.user)}</span><span class="chat-time">${escapeHtml(m.time)}</span></div>
+                        <div>${escapeHtml(m.text)}</div>
+                    </div>
+                `).join('');
+                if (msgs.length !== lastChatLen || atBottom) {
+                    box.scrollTop = box.scrollHeight;
+                    lastChatLen = msgs.length;
+                }
+            } catch (e) {}
         }
 
-        function hideAllOverlays() {
-            ['overlay-afk', 'overlay-tech', 'overlay-searching'].forEach(id => document.getElementById(id).style.display = 'none');
+        async function sendChatMsg() {
+            const input = document.getElementById('stv-chat-text');
+            const text = input.value.trim();
+            if (!text || !myNickname) return;
+            input.value = '';
+            try {
+                await fetch('/api/simple-chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: myNickname.slice(0, 15), text })
+                });
+                loadChat();
+            } catch (e) {}
         }
 
-        socket.on('init_state', d => { channelsState = d.channelsState || {}; renderUsersList(d.usersDb || {}); });
-        socket.on('users_update', u => renderUsersList(u));
-        socket.on('channel_updated', ({ channelNum, data }) => { channelsState[channelNum] = data; if (channelNum === currentChannel) handleChannelState(data); });
-        socket.on('all_channels_rebooted', s => { channelsState = s; handleChannelState(channelsState[currentChannel]); });
+        document.getElementById('nickname-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkNickname(); });
+        document.getElementById('password-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+        document.getElementById('stv-chat-text').addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMsg(); });
     </script>
 </body>
 </html>
-<!-- НОВОГОДНИЙ СТАЛЬНОЙ 3D-ЛОГОТИП СТВ (поза и наклон как у официального) -->
-<div id="stv-logo" style="display: none; position: fixed; top: 55px; left: 265px; z-index: 9999; opacity: 0.95; pointer-events: none; transform: perspective(500px) rotateY(22deg) rotateX(15deg) rotateZ(-8deg);">
-  <svg width="150" height="120" viewBox="0 0 260 200" xmlns="http://w3.org">
+<!-- ФИРМЕННЫЙ НОВОГОДНИЙ 3D-ЛОГОТИП СТВ -->
+<div id="stv-brand-logo" style="position: fixed; top: 14px; right: 20px; z-index: 9999; pointer-events: none; user-select: none;">
+  <svg width="96" height="86" viewBox="0 0 220 200" xmlns="http://w3.org">
     <defs>
-      <linearGradient id="steel-face" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#F4F8FB" />
-        <stop offset="45%" stop-color="#C6D4E1" />
-        <stop offset="75%" stop-color="#8FA4B8" />
-        <stop offset="100%" stop-color="#B8C8D8" />
+      <linearGradient id="stvIceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="45%" stop-color="#dce4ee"/>
+        <stop offset="100%" stop-color="#9aa7b8"/>
       </linearGradient>
-      <linearGradient id="steel-side" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#526475" />
-        <stop offset="100%" stop-color="#222C36" />
-      </linearGradient>
-      <linearGradient id="snow-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#FFFFFF" />
-        <stop offset="100%" stop-color="#CBE8FF" />
-      </linearGradient>
-      <linearGradient id="santa-red" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FF3B3B" />
-        <stop offset="100%" stop-color="#9E0B0B" />
-      </linearGradient>
+      <filter id="stvDropShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="4" dy="6" stdDeviation="4" flood-color="#0b1018" flood-opacity="0.75"/>
+      </filter>
     </defs>
 
-    <!-- БУКВА Т -->
-    <g transform="translate(82, 32)">
-      <path d="M 16,16 L 96,16 L 96,42 L 70,42 L 70,106 L 42,106 L 42,42 L 16,42 Z" fill="url(#steel-side)" />
-      <path d="M 8,8 L 88,8 L 88,34 L 62,34 L 62,98 L 34,98 L 34,34 L 8,34 Z" fill="url(#steel-face)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
-      <path d="M 6,9 Q 30,2 50,7 Q 70,2 90,9 C 92,15 86,18 80,14 C 74,21 67,13 60,15 C 52,22 43,13 33,15 C 23,21 13,15 6,9 Z" fill="url(#snow-grad)" />
-    </g>
+    <!-- Снежинки вокруг -->
+    <circle cx="24" cy="78" r="4.5" fill="#ffffff" opacity="0.85"/>
+    <circle cx="62" cy="40" r="2.5" fill="#ffffff" opacity="0.9"/>
+    <circle cx="48" cy="162" r="2.8" fill="#ffffff" opacity="0.8"/>
+    <circle cx="176" cy="74" r="3" fill="#ffffff" opacity="0.9"/>
 
-    <!-- Новогодний колпак Санты -->
-    <g transform="translate(132, 6)">
-      <path d="M 6,32 C 12,12 32,4 50,16 C 42,20 38,26 38,34 Z" fill="url(#santa-red)" stroke="#7A0000" stroke-width="1" />
-      <rect x="3" y="29" width="38" height="9" rx="4.5" fill="#FFFFFF" stroke="#D8EEFF" stroke-width="1" />
-      <circle cx="52" cy="17" r="6" fill="#FFFFFF" stroke="#D8EEFF" stroke-width="1" />
-    </g>
+    <g filter="url(#stvDropShadow)">
+      <!-- Буква С (левая, наклонена) -->
+      <g transform="translate(64, 122) rotate(-14)">
+        <path d="M 22 -34 A 38 38 0 1 0 22 34 L 10 17 A 18 18 0 1 1 10 -17 Z" fill="url(#stvIceGrad)" stroke="#ffffff" stroke-width="2"/>
+      </g>
 
-    <!-- БУКВА С -->
-    <g transform="translate(24, 52)">
-      <path d="M 73,23 C 38,23 18,43 18,73 C 18,103 38,123 73,123 L 73,96 C 53,96 45,86 45,73 C 45,60 53,50 73,50 Z" fill="url(#steel-side)" />
-      <path d="M 65,15 C 30,15 10,35 10,65 C 10,95 30,115 65,115 L 65,88 C 45,88 37,78 37,65 C 37,52 45,42 65,42 Z" fill="url(#steel-face)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
-      <path d="M 14,42 C 19,21 40,12 67,14 C 69,20 63,23 57,20 C 46,19 32,23 24,35 C 21,42 15,45 14,42 Z" fill="url(#snow-grad)" />
-    </g>
+      <!-- Буква Т (центр, выше остальных) -->
+      <g transform="translate(104, 88) rotate(-10)">
+        <path d="M -32 -34 L 32 -34 L 32 -14 L 11 -14 L 11 38 L -11 38 L -11 -14 L -32 -14 Z" fill="url(#stvIceGrad)" stroke="#ffffff" stroke-width="2"/>
+        <!-- Новогодняя шапка на букве Т -->
+        <g transform="translate(14, -46) rotate(8)">
+          <path d="M -18 14 C -14 -8, 8 -14, 22 -2 C 12 0, 8 6, 8 14 Z" fill="#d62828"/>
+          <circle cx="23" cy="-1" r="5.5" fill="#ffffff"/>
+          <rect x="-21" y="10" width="32" height="8" rx="4" fill="#ffffff"/>
+        </g>
+      </g>
 
-    <!-- БУКВА В -->
-    <g transform="translate(135, 58)">
-      <path d="M 18,18 L 62,18 C 82,18 93,29 93,43 C 93,53 86,61 76,64 C 88,67 96,76 96,88 C 96,104 84,115 62,115 L 18,115 Z" fill="url(#steel-side)" />
-      <path d="M 10,10 L 54,10 C 74,10 85,21 85,35 C 85,45 78,53 68,56 C 80,59 88,68 88,80 C 88,96 76,107 54,107 L 10,107 Z M 34,29 L 34,46 L 49,46 C 56,46 60,43 60,37 C 60,32 56,29 49,29 Z M 34,65 L 34,87 L 51,87 C 59,87 63,83 63,77 C 63,70 59,65 51,65 Z" fill="url(#steel-face)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
-      <path d="M 8,11 Q 34,4 62,11 C 65,16 59,19 52,16 C 43,20 33,15 23,17 C 16,20 9,16 8,11 Z" fill="url(#snow-grad)" />
-    </g>
-
-    <!-- Рождественский остролист с красными ягодами -->
-    <g transform="translate(202, 146)">
-      <path d="M 0,10 C -8,2 -16,4 -18,12 C -10,14 -4,14 0,10 Z" fill="#1E823B" stroke="#0E4D20" stroke-width="1" />
-      <path d="M 2,10 C 10,2 18,4 20,12 C 12,14 6,14 2,10 Z" fill="#259E48" stroke="#0E4D20" stroke-width="1" />
-      <circle cx="-2" cy="11" r="3.5" fill="#FF2A2A" />
-      <circle cx="4" cy="11" r="3.5" fill="#FF2A2A" />
-      <circle cx="1" cy="7" r="3.5" fill="#FF5252" />
-    </g>
-
-    <!-- Снежинки вокруг логотипа -->
-    <g stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.9">
-      <path d="M 24,42 L 24,54 M 18,48 L 30,48 M 20,44 L 28,52 M 28,44 L 20,52" />
-      <path d="M 232,68 L 232,78 M 227,73 L 237,73 M 229,70 L 235,76 M 235,70 L 229,76" />
-      <circle cx="72" cy="28" r="2" fill="#FFFFFF" stroke="none" />
-      <circle cx="220" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
-      <circle cx="32" cy="158" r="1.8" fill="#FFFFFF" stroke="none" />
+      <!-- Буква В (правая) -->
+      <g transform="translate(154, 112) rotate(-10)">
+        <path d="M -26 -38 L 4 -38 C 20 -38, 28 -30, 28 -18 C 28 -9, 22 -3, 14 -1 C 24 2, 31 9, 31 20 C 31 32, 21 40, 4 40 L -26 40 Z M -6 -21 L -6 -7 L 3 -7 C 9 -7, 12 -10, 12 -14 C 12 -18, 9 -21, 3 -21 Z M -6 8 L -6 23 L 5 23 C 11 23, 15 20, 15 15.5 C 15 11, 11 8, 5 8 Z" fill="url(#stvIceGrad)" stroke="#ffffff" stroke-width="2"/>
+        <!-- Веточка остролиста с красной ягодой внизу буквы В -->
+        <g transform="translate(16, 34)">
+          <ellipse cx="-8" cy="2" rx="8" ry="4.5" transform="rotate(-20 -8 2)" fill="#2e7d32"/>
+          <ellipse cx="8" cy="1" rx="8" ry="4.5" transform="rotate(20 8 1)" fill="#2e7d32"/>
+          <circle cx="0" cy="2" r="5" fill="#e53935"/>
+        </g>
+      </g>
     </g>
   </svg>
 </div>
-
-<script>
-  setInterval(() => {
-    const video = document.querySelector('video');
-    const logo = document.getElementById('stv-logo');
-    if (video && logo) {
-      const isPlaying = !video.paused && !video.ended && video.offsetParent !== null;
-      logo.style.display = isPlaying ? 'block' : 'none';
-    }
-  }, 300);
-</script>
-
-
-    <!-- БУКВА В (координаты без изменений) -->
-    <g transform="translate(135, 58)">
-      <path d="M 18,18 L 62,18 C 82,18 93,29 93,43 C 93,53 86,61 76,64 C 88,67 96,76 96,88 C 96,104 84,115 62,115 L 18,115 Z" fill="url(#gold-side)" />
-      <path d="M 10,10 L 54,10 C 74,10 85,21 85,35 C 85,45 78,53 68,56 C 80,59 88,68 88,80 C 88,96 76,107 54,107 L 10,107 Z M 34,29 L 34,46 L 49,46 C 56,46 60,43 60,37 C 60,32 56,29 49,29 Z M 34,65 L 34,87 L 51,87 C 59,87 63,83 63,77 C 63,70 59,65 51,65 Z" fill="url(#gold-face)" stroke="#FFF8E7" stroke-width="2" stroke-linejoin="round" />
-      <!-- Снежная шапка на верхней части В -->
-      <path d="M 8,11 Q 34,4 62,11 C 65,16 59,19 52,16 C 43,20 33,15 23,17 C 16,20 9,16 8,11 Z" fill="url(#snow-grad)" />
-    </g>
-
-    <!-- Рождественский остролист с красными ягодами внизу справа -->
-    <g transform="translate(202, 146)">
-      <path d="M 0,10 C -8,2 -16,4 -18,12 C -10,14 -4,14 0,10 Z" fill="#1E823B" stroke="#0E4D20" stroke-width="1" />
-      <path d="M 2,10 C 10,2 18,4 20,12 C 12,14 6,14 2,10 Z" fill="#259E48" stroke="#0E4D20" stroke-width="1" />
-      <circle cx="-2" cy="11" r="3.5" fill="#FF2A2A" />
-      <circle cx="4" cy="11" r="3.5" fill="#FF2A2A" />
-      <circle cx="1" cy="7" r="3.5" fill="#FF5252" />
-    </g>
-
-    <!-- Снежинки вокруг логотипа -->
-    <g stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.9">
-      <path d="M 24,42 L 24,54 M 18,48 L 30,48 M 20,44 L 28,52 M 28,44 L 20,52" />
-      <path d="M 232,68 L 232,78 M 227,73 L 237,73 M 229,70 L 235,76 M 235,70 L 229,76" />
-      <circle cx="72" cy="28" r="2" fill="#FFFFFF" stroke="none" />
-      <circle cx="220" cy="118" r="2.2" fill="#FFFFFF" stroke="none" />
-      <circle cx="32" cy="158" r="1.8" fill="#FFFFFF" stroke="none" />
-    </g>
-  </svg>
-</div>
-
-<script>
-  setInterval(() => {
-    const video = document.querySelector('video');
-    const logo = document.getElementById('stv-logo');
-    if (video && logo) {
-      const isPlaying = !video.paused && !video.ended && video.offsetParent !== null;
-      logo.style.display = isPlaying ? 'block' : 'none';
-    }
-  }, 300);
-</script>
-
-<!-- РЕАЛЬНЫЙ ПРОГНОЗ ПОГОДЫ СТВ (правый верхний угол, только во время видео) -->
-<div id="stv-weather-right" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999; width: 215px; background: rgba(15, 17, 24, 0.88); backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 210, 125, 0.6); border-radius: 12px; padding: 10px 12px; font-family: Arial, sans-serif; color: #FFF8E7; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.55);">
-  
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 210, 125, 0.25); padding-bottom: 5px; margin-bottom: 7px;">
-    <span style="font-size: 11px; font-weight: bold; color: #FFD27D;">📺 ПОГОДА • ХАРЬКОВ</span>
-    <span id="stv-w-wind" style="font-size: 10px; color: #B8B0A0;">💨 -- м/с</span>
-  </div>
-
-  <div style="display: flex; align-items: center; gap: 9px; margin-bottom: 8px;">
-    <span id="stv-w-icon" style="font-size: 26px;">⏳</span>
-    <div>
-      <div id="stv-w-temp" style="font-size: 20px; font-weight: 900; color: #FFD27D; line-height: 1;">--°</div>
-      <div id="stv-w-desc" style="font-size: 11px; color: #D8D0C0; margin-top: 2px;">Загрузка...</div>
-    </div>
-  </div>
-
-  <div id="stv-w-days" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255, 210, 125, 0.25); padding-top: 6px; font-size: 11px;"></div>
-</div>
-
-<script>
-  (function() {
-    // 1. Показываем прогноз только когда идёт видео (не мешает плееру)
-    setInterval(function() {
-      var video = document.querySelector('video');
-      var box = document.getElementById('stv-weather-right');
-      if (video && box) {
-        var playing = !video.paused && !video.ended && video.offsetParent !== null;
-        box.style.display = playing ? 'block' : 'none';
-      }
-    }, 400);
-
-    // 2. Расшифровка кодов погоды
-    function getInfo(code) {
-      if (code === 0) return { icon: '☀️', text: 'Ясно' };
-      if (code >= 1 && code <= 3) return { icon: '⛅', text: 'Облачно' };
-      if (code >= 45 && code <= 48) return { icon: '🌫️', text: 'Туман' };
-      if (code >= 51 && code <= 67) return { icon: '🌧️', text: 'Дождь' };
-      if (code >= 71 && code <= 86) return { icon: '❄️', text: 'Снег' };
-      if (code >= 95) return { icon: '⛈️', text: 'Гроза' };
-      return { icon: '🌤️', text: 'Переменно' };
-    }
-
-    // 3. Загрузка реального прогноза на 3 дня
-    async function fetchRealWeather() {
-      try {
-               var api = '/api/weather';
-        var response = await fetch(api);
-        var data = await response.json();
-
-        var cur = data.current_weather;
-        var info = getInfo(cur.weathercode);
-        var temp = Math.round(cur.temperature);
-        var wind = Math.round(cur.windspeed / 3.6);
-
-        document.getElementById('stv-w-icon').textContent = info.icon;
-        document.getElementById('stv-w-temp').textContent = (temp > 0 ? '+' : '') + temp + '°C';
-        document.getElementById('stv-w-desc').textContent = info.text;
-        document.getElementById('stv-w-wind').textContent = '💨 ' + wind + ' м/с';
-
-        var labels = ['Сегодня', 'Завтра', 'Послезавтра'];
-        var list = document.getElementById('stv-w-days');
-        list.innerHTML = '';
-
-        for (var i = 0; i < 3; i++) {
-          var dInfo = getInfo(data.daily.weathercode[i]);
-          var tMax = Math.round(data.daily.temperature_2m_max[i]);
-          var tMin = Math.round(data.daily.temperature_2m_min[i]);
-          list.innerHTML += '<div style="display:flex;justify-content:space-between;">' +
-            '<span style="color:#E0D8C8;">' + labels[i] + '</span>' +
-            '<span>' + dInfo.icon + '</span>' +
-            '<span style="color:#FFD27D;font-weight:bold;">' + (tMax > 0 ? '+' : '') + tMax + '° / ' + (tMin > 0 ? '+' : '') + tMin + '°</span>' +
-          '</div>';
-        }
-      } catch (e) {
-        document.getElementById('stv-w-desc').textContent = 'Нет связи';
-      }
-    }
-
-    fetchRealWeather();
-    setInterval(fetchRealWeather, 900000);
-  })();
-</script>
-<!-- ИКОНКА ПРИЛОЖЕНИЯ ИЗ ФАЙЛА "ПЕРВЫЙ ЛОГОТИП СТВ" НА ТЁМНО-СЕРОМ ФОНЕ -->
-<script>
-  (function() {
-    document.title = "СТВ";
-
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    // Загружаем файл "ПЕРВЫЙ ЛОГОТИП СТВ.png" из папки public
-    img.src = encodeURI("ПЕРВЫЙ ЛОГОТИП СТВ.png");
-
-    img.onerror = function() {
-      // На случай, если картинка сохранена в формате .jpg
-      if (!img.dataset.triedJpg) {
-        img.dataset.triedJpg = "1";
-        img.src = encodeURI("ПЕРВЫЙ ЛОГОТИП СТВ.jpg");
-      }
-    };
-
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      // 1. Рисуем тёмно-серый квадратный фон как на 2-й фотографии
-      ctx.fillStyle = "#3D3D3D";
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 512, 512, 85);
-      ctx.fill();
-
-      // 2. Убираем светлый серый/голубой фон вокруг золотых букв СТВ
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = img.width;
-      tempCanvas.height = img.height;
-      const tCtx = tempCanvas.getContext('2d');
-      tCtx.drawImage(img, 0, 0);
-
-      const imgData = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
-      const data = imgData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const isGold = (r > g + 18) && (r > b + 35);
-        if (!isGold) {
-          data[i + 3] = 0;
-        }
-      }
-      tCtx.putImageData(imgData, 0, 0);
-
-      // 3. Вставляем вырезанный логотип по центру тёмно-серого квадрата
-      const scale = Math.min(400 / tempCanvas.width, 400 / tempCanvas.height);
-      const w = tempCanvas.width * scale;
-      const h = tempCanvas.height * scale;
-      ctx.drawImage(tempCanvas, (512 - w) / 2, (512 - h) / 2, w, h);
-
-      const pngUrl = canvas.toDataURL('image/png');
-
-      // Ставим иконку вкладки и ярлыка
-      document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
-      const link = document.createElement('link');
-      link.type = 'image/png';
-      link.rel = 'icon';
-      link.href = pngUrl;
-      document.head.appendChild(link);
-
-      // Генерируем манифест для установки приложения с именем "СТВ"
-      const manifest = {
-        name: "СТВ",
-        short_name: "СТВ",
-        start_url: window.location.origin + "/",
-        display: "standalone",
-        background_color: "#3D3D3D",
-        theme_color: "#3D3D3D",
-        icons: [{ src: pngUrl, sizes: "512x512", type: "image/png" }]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-    };
-  })();
-</script>
-<!-- ОКНО ВХОДА ПО ЦЕНТРУ ЭКРАНА (ШАГ 1: НИК -> ШАГ 2: ПАРОЛЬ) -->
-<div id="stv-auth-overlay" style="position: fixed; inset: 0; background: rgba(10, 12, 16, 0.92); backdrop-filter: blur(6px); z-index: 99999; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif;">
-  <div style="background: #1a1d24; border: 1px solid #2f3542; border-radius: 16px; padding: 26px; width: 320px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); color: #fff;">
-    <div style="font-size: 22px; font-weight: bold; color: #ffd27d; margin-bottom: 6px;">📺 Вход в СТВ</div>
-    <div id="stv-auth-subtitle" style="font-size: 13px; color: #a4b0be; margin-bottom: 18px;">Шаг 1 из 2: Введите ваш ник</div>
-
-    <!-- Шаг 1: Ввод ника -->
-    <div id="stv-step-nick">
-      <input id="stv-nick-input" type="text" placeholder="Ваш ник..." maxlength="18" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: #111318; color: #fff; font-size: 14px; outline: none; margin-bottom: 14px;">
-      <button id="stv-next-btn" style="width: 100%; padding: 11px; border-radius: 10px; border: none; background: #2f80ed; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;">Далее ➔</button>
-    </div>
-
-    <!-- Шаг 2: Ввод пароля -->
-    <div id="stv-step-pass" style="display: none;">
-      <input id="stv-pass-input" type="password" placeholder="Придумайте или введите пароль..." maxlength="30" style="width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: #111318; color: #fff; font-size: 14px; outline: none; margin-bottom: 12px;">
-      <div style="display: flex; gap: 8px;">
-        <button id="stv-back-btn" style="padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4454; background: transparent; color: #a4b0be; cursor: pointer;">← Назад</button>
-        <button id="stv-login-btn" style="flex: 1; padding: 11px; border-radius: 10px; border: none; background: #25D366; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;">Войти в эфир ✔</button>
-      </div>
-    </div>
-
-    <div id="stv-auth-error" style="color: #ff6b6b; font-size: 12px; margin-top: 12px; min-height: 16px;"></div>
-  </div>
-</div>
-<!-- ПРОСТОЙ ЧАТ СТВ БЕЗ ПАРОЛЕЙ (вставить в пустую строчку перед </body>) -->
-<script>
-  (function() {
-    ['stv-chat-box', 'stv-chat-box-v2', 'stv-simple-chat'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    });
-
-    const html = `
-    <div id="stv-simple-chat" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 99999; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-      <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-        <span style="color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap;">💬 Чат СТВ</span>
-        <input id="stv-sc-nick" type="text" placeholder="Ваш ник (до 15)" maxlength="15" style="width: 115px; background: #111317; border: 1px solid #353a47; color: #ffd27d; font-size: 11px; padding: 3px 6px; border-radius: 6px; outline: none;">
-      </div>
-
-      <div id="stv-sc-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
-
-      <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
-        <input id="stv-sc-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
-        <button id="stv-sc-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
-      </div>
-    </div>`;
-
-    document.body.insertAdjacentHTML('beforeend', html);
-
-    const nickInput = document.getElementById('stv-sc-nick');
-    const msgInput = document.getElementById('stv-sc-input');
-    const sendBtn = document.getElementById('stv-sc-send');
-    const list = document.getElementById('stv-sc-list');
-
-    nickInput.value = localStorage.getItem('stv_simple_nick') || '';
-    nickInput.addEventListener('input', () => {
-      localStorage.setItem('stv_simple_nick', nickInput.value.slice(0, 15));
-    });
-
-    let lastCount = 0;
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    async function loadChat() {
-      try {
-        const res = await fetch('/api/simple-chat');
-        const msgs = await res.json();
-        if (!Array.isArray(msgs)) return;
-        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
-        list.innerHTML = msgs.map(m => `
-          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
-            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
-              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
-              <span style="color: #788296;">${escapeHtml(m.time)}</span>
-            </div>
-            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
-          </div>
-        `).join('');
-        if (msgs.length !== lastCount || wasAtBottom) {
-          list.scrollTop = list.scrollHeight;
-          lastCount = msgs.length;
-        }
-      } catch (e) {}
-    }
-
-    async function sendMessage() {
-      const text = msgInput.value.trim();
-      const user = (nickInput.value.trim() || 'Зритель').slice(0, 15);
-      if (!text) return;
-      msgInput.value = '';
-      try {
-        await fetch('/api/simple-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user, text })
-        });
-        loadChat();
-      } catch (e) {}
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
-
-    loadChat();
-    setInterval(loadChat, 2000);
-  })();
-</script>
-<!-- УБИРАЕМ ЭКРАН ВХОДА И ВКЛЮЧАЕМ ПРОСТОЙ ЧАТ СТВ (вставить перед </body>) -->
-<script>
-  (function() {
-    // 1. Находим и удаляем чёрный экран "Вход в СТВ"
-    function killAuthOverlay() {
-      document.querySelectorAll('div, section').forEach(el => {
-        if (el.textContent && el.textContent.includes('Вход в СТВ') && el.textContent.includes('Шаг 1 из 2')) {
-          const rect = el.getBoundingClientRect();
-          if (rect.width > window.innerWidth * 0.7 && rect.height > window.innerHeight * 0.7) {
-            el.remove();
-          }
-        }
-      });
-      document.querySelectorAll('body > div').forEach(el => {
-        if (el.innerText && el.innerText.includes('Вход в СТВ')) {
-          el.remove();
-        }
-      });
-    }
-    killAuthOverlay();
-    setTimeout(killAuthOverlay, 300);
-
-    // 2. Убираем старые боковые чаты
-    ['stv-chat-box', 'stv-chat-box-v2', 'stv-simple-chat'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    });
-
-    // 3. Ставим простой чат слева без паролей
-    const html = `
-    <div id="stv-simple-chat" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 99999; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-      <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-        <span style="color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap;">💬 Чат СТВ</span>
-        <input id="stv-sc-nick" type="text" placeholder="Ваш ник (до 15)" maxlength="15" style="width: 115px; background: #111317; border: 1px solid #353a47; color: #ffd27d; font-size: 11px; padding: 3px 6px; border-radius: 6px; outline: none;">
-      </div>
-
-      <div id="stv-sc-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
-
-      <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
-        <input id="stv-sc-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
-        <button id="stv-sc-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
-      </div>
-    </div>`;
-
-    document.body.insertAdjacentHTML('beforeend', html);
-
-    const nickInput = document.getElementById('stv-sc-nick');
-    const msgInput = document.getElementById('stv-sc-input');
-    const sendBtn = document.getElementById('stv-sc-send');
-    const list = document.getElementById('stv-sc-list');
-
-    nickInput.value = localStorage.getItem('stv_simple_nick') || '';
-    nickInput.addEventListener('input', () => {
-      localStorage.setItem('stv_simple_nick', nickInput.value.slice(0, 15));
-    });
-
-    let lastCount = 0;
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    async function loadChat() {
-      try {
-        const res = await fetch('/api/simple-chat');
-        const msgs = await res.json();
-        if (!Array.isArray(msgs)) return;
-        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
-        list.innerHTML = msgs.map(m => `
-          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
-            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
-              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
-              <span style="color: #788296;">${escapeHtml(m.time)}</span>
-            </div>
-            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
-          </div>
-        `).join('');
-        if (msgs.length !== lastCount || wasAtBottom) {
-          list.scrollTop = list.scrollHeight;
-          lastCount = msgs.length;
-        }
-      } catch (e) {}
-    }
-
-    async function sendMessage() {
-      const text = msgInput.value.trim();
-      const user = (nickInput.value.trim() || 'Зритель').slice(0, 15);
-      if (!text) return;
-      msgInput.value = '';
-      try {
-        await fetch('/api/simple-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user, text })
-        });
-        loadChat();
-      } catch (e) {}
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
-
-    loadChat();
-    setInterval(loadChat, 2000);
-  })();
-</script>
-<!-- ОТКЛЮЧАЕМ ПАРОЛЬ В "ВХОД В СТВ" И СРАЗУ ПУСКАЕМ ПО НИКУ + ЧАТ -->
-<script>
-  (function() {
-    // 1. Перехватываем кнопку "Далее →" в окне "Вход в СТВ": ввёл ник и сразу пустило!
-    function bypassPasswordStep() {
-      const buttons = document.querySelectorAll('button');
-      buttons.forEach(btn => {
-        if (btn.textContent && btn.textContent.includes('Далее')) {
-          if (btn.dataset.stvFixed) return;
-          btn.dataset.stvFixed = '1';
-
-          btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-
-            // Находим поле ввода ника и сам чёрный экран входа
-            let box = btn.parentElement;
-            while (box && box !== document.body && !box.innerText.includes('Вход в СТВ')) {
-              box = box.parentElement;
-            }
-            const input = box ? box.querySelector('input') : document.querySelector('input');
-            const nick = (input && input.value.trim()) ? input.value.trim().slice(0, 15) : 'Зритель';
-
-            // Сохраняем ник везде, где его ждёт сайт и чат
-            localStorage.setItem('stv_simple_nick', nick);
-            localStorage.setItem('stv_user', nick);
-            localStorage.setItem('username', nick);
-            const chatNick = document.getElementById('stv-sc-nick');
-            if (chatNick) chatNick.value = nick;
-
-            // Убираем чёрный экран входа и открываем сам канал СТВ!
-            if (box) {
-              let overlay = box;
-              while (overlay.parentElement && overlay.parentElement !== document.body) {
-                overlay = overlay.parentElement;
-              }
-              overlay.style.display = 'none';
-            }
-          }, true);
-        }
-      });
-    }
-
-    bypassPasswordStep();
-    setInterval(bypassPasswordStep, 300);
-
-    // 2. Простой чат СТВ слева (остаётся на месте)
-    ['stv-chat-box', 'stv-chat-box-v2', 'stv-simple-chat'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    });
-
-    const html = `
-    <div id="stv-simple-chat" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-      <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-        <span style="color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap;">💬 Чат СТВ</span>
-        <input id="stv-sc-nick" type="text" placeholder="Ваш ник (до 15)" maxlength="15" style="width: 115px; background: #111317; border: 1px solid #353a47; color: #ffd27d; font-size: 11px; padding: 3px 6px; border-radius: 6px; outline: none;">
-      </div>
-      <div id="stv-sc-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
-      <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
-        <input id="stv-sc-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
-        <button id="stv-sc-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
-      </div>
-    </div>`;
-
-    document.body.insertAdjacentHTML('beforeend', html);
-
-    const nickInput = document.getElementById('stv-sc-nick');
-    const msgInput = document.getElementById('stv-sc-input');
-    const sendBtn = document.getElementById('stv-sc-send');
-    const list = document.getElementById('stv-sc-list');
-
-    nickInput.value = localStorage.getItem('stv_simple_nick') || '';
-    nickInput.addEventListener('input', () => {
-      localStorage.setItem('stv_simple_nick', nickInput.value.slice(0, 15));
-    });
-
-    let lastCount = 0;
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    async function loadChat() {
-      try {
-        const res = await fetch('/api/simple-chat');
-        const msgs = await res.json();
-        if (!Array.isArray(msgs)) return;
-        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
-        list.innerHTML = msgs.map(m => `
-          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
-            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
-              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
-              <span style="color: #788296;">${escapeHtml(m.time)}</span>
-            </div>
-            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
-          </div>
-        `).join('');
-        if (msgs.length !== lastCount || wasAtBottom) {
-          list.scrollTop = list.scrollHeight;
-          lastCount = msgs.length;
-        }
-      } catch (e) {}
-    }
-
-    async function sendMessage() {
-      const text = msgInput.value.trim();
-      const user = (nickInput.value.trim() || 'Зритель').slice(0, 15);
-      if (!text) return;
-      msgInput.value = '';
-      try {
-        await fetch('/api/simple-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user, text })
-        });
-        loadChat();
-      } catch (e) {}
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
-
-    loadChat();
-    setInterval(loadChat, 2000);
-  })();
-</script>
