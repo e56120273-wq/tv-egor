@@ -114,3 +114,58 @@ app.post('/api/chat', (req, res) => {
 
   res.json({ ok: true });
 });
+// ПОШАГОВАЯ РЕГИСТРАЦИЯ И ЧАТ СТВ (без конфликтов переменных)
+(() => {
+  const fs = require('fs');
+  app.use(express.json());
+
+  const file = './stv_chat_users_v2.json';
+  let users = {};
+  try {
+    if (fs.existsSync(file)) users = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {}
+
+  const messages = [
+    { user: 'СТВ Бот', text: 'Добро пожаловать в эфир СТВ! 👋', time: 'Сейчас' }
+  ];
+
+  app.post('/api/stv-chat/check', (req, res) => {
+    const user = String(req.body?.user || '').trim().slice(0, 15);
+    if (!user) return res.status(400).json({ error: 'Введи ник!' });
+    res.json({ exists: Boolean(users[user.toLowerCase()]) });
+  });
+
+  app.post('/api/stv-chat/auth', (req, res) => {
+    const user = String(req.body?.user || '').trim().slice(0, 15);
+    const pass = String(req.body?.pass || '').trim().slice(0, 28);
+    if (!user) return res.status(400).json({ error: 'Введи ник!' });
+    if (!pass) return res.status(400).json({ error: 'Введи пароль до 28 символов!' });
+
+    const key = user.toLowerCase();
+    if (users[key]) {
+      if (users[key] !== pass) return res.status(403).json({ error: 'Неверный пароль!' });
+    } else {
+      users[key] = pass;
+      try { fs.writeFileSync(file, JSON.stringify(users)); } catch (e) {}
+    }
+    res.json({ ok: true, user });
+  });
+
+  app.get('/api/stv-chat', (req, res) => res.json(messages));
+
+  app.post('/api/stv-chat', (req, res) => {
+    const user = String(req.body?.user || '').trim().slice(0, 15);
+    const pass = String(req.body?.pass || '').trim().slice(0, 28);
+    const text = String(req.body?.text || '').trim().slice(0, 600);
+
+    if (!user || !pass || users[user.toLowerCase()] !== pass) {
+      return res.status(403).json({ error: 'Неверный пароль!' });
+    }
+    if (!text) return res.status(400).json({ error: 'Пустое сообщение!' });
+
+    const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kiev' });
+    messages.push({ user, text, time });
+    if (messages.length > 50) messages.shift();
+    res.json({ ok: true });
+  });
+})();
