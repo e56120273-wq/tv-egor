@@ -645,8 +645,8 @@
     };
   })();
 </script>
-<!-- ЖИВОЙ ЧАТ СТВ В ЛЕВОЙ ПАНЕЛИ (до 600 символов, вставить перед </body>) -->
-<div id="stv-chat-box" style="position: fixed; top: 205px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+<!-- ЖИВОЙ ЧАТ СТВ В ЛЕВОЙ ПАНЕЛИ (опущен ниже, не перекрывает кнопки) -->
+<div id="stv-chat-box" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
   <!-- Шапка чата и ввод имени -->
   <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
     <span style="color: #fff; font-size: 12px; font-weight: bold;">💬 Чат эфира</span>
@@ -714,6 +714,16 @@
         });
         loadChat();
       } catch (e) {}
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    loadChat();
+    setInterval(loadChat, 2000);
+  })();
+</script>
+
     }
 
     sendBtn.addEventListener('click', sendMessage);
