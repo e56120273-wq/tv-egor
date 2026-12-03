@@ -92,64 +92,28 @@ app.get('/api/weather', (req, res) => {
     res.status(500).json({ error: err.message });
   });
 });
-// ВХОД ПО ЦЕНТРУ (НИК -> ПАРОЛЬ) + ЧИСТЫЙ ЧАТ С ФИЛЬТРОМ МАТА
-app.use(express.json());
-const stvUsers = {};
-let stvChatMessages = [
-  { user: 'СТВ Бот', text: 'Добро пожаловать в прямой эфир СТВ! 🎬', time: 'Сейчас' }
-];
-
-function hasBadWords(str) {
-  const clean = str.toLowerCase()
-    .replace(/0/g, 'о').replace(/3/g, 'з').replace(/4/g, 'ч').replace(/6/g, 'б')
-    .replace(/[^а-яёa-z]/g, '');
-  const forbiddenPatterns = [
-    'лох', 'лошар', 'дурак', 'дебил', 'даун', 'тупой', 'идиот', 'сук', 'бля', 'хуй', 'хуе', 'хуя',
-    'пизд', 'еба', 'ебл', 'ёб', 'ебн', 'мудак', 'гандон', 'пидор', 'пидар', 'шлюх', 'твар', 'мраз',
-    'хер', 'залуп', 'соси', 'отсос', 'чмо', 'урод', 'долбоеб', 'долбоёб', 'нахуй', 'похуй'
+// ПРОСТОЙ ЧАТ СТВ БЕЗ ПАРОЛЕЙ + БЕЗОПАСНЫЙ ФИЛЬТР МАТА
+(() => {
+  app.use(express.json());
+  const msgs = [
+    { user: 'СТВ Бот', text: 'Добро пожаловать в эфир СТВ! 👋', time: 'Сейчас' }
   ];
-  return forbiddenPatterns.some(word => clean.includes(word));
-}
 
-app.post('/api/auth', (req, res) => {
-  const nick = String(req.body?.nick || '').trim().slice(0, 18);
-  const pass = String(req.body?.pass || '').trim().slice(0, 30);
+  const badWordsRegex = /(бля|хуй|пизд|еба|ёба|сук|наху|пидор|гандон|шлюх|мудак|дебил|лох)/gi;
 
-  if (nick.length < 2) return res.status(400).json({ error: 'Ник слишком короткий!' });
-  if (hasBadWords(nick)) return res.status(400).json({ error: 'Запрещённый ник! Выберите нормальное имя.' });
-  if (pass.length < 4) return res.status(400).json({ error: 'Пароль должен быть от 4 символов!' });
+  app.get('/api/simple-chat', (req, res) => res.json(msgs));
 
-  const key = nick.toLowerCase();
-  if (stvUsers[key]) {
-    if (stvUsers[key] !== pass) {
-      return res.status(403).json({ error: 'Неверный пароль! Этот ник уже занят другим человеком.' });
-    }
-  } else {
-    stvUsers[key] = pass;
-  }
+  app.post('/api/simple-chat', (req, res) => {
+    const rawUser = String(req.body?.user || '').trim().slice(0, 15);
+    const rawText = String(req.body?.text || '').trim().slice(0, 600);
+    if (!rawUser || !rawText) return res.status(400).json({ error: 'Заполните поля' });
 
-  res.json({ ok: true, nick });
-});
+    const user = rawUser.replace(badWordsRegex, '***');
+    const text = rawText.replace(badWordsRegex, '***');
 
-app.get('/api/chat', (req, res) => {
-  res.json(stvChatMessages);
-});
-
-app.post('/api/chat', (req, res) => {
-  const user = String(req.body?.user || '').trim().slice(0, 18);
-  const pass = String(req.body?.pass || '').trim();
-  const text = String(req.body?.text || '').trim().slice(0, 600);
-
-  if (!user || stvUsers[user.toLowerCase()] !== pass) {
-    return res.status(403).json({ error: 'Ошибка доступа! Войдите заново.' });
-  }
-  if (!text) return res.status(400).json({ error: 'Пустое сообщение' });
-  if (hasBadWords(text)) return res.status(400).json({ error: 'Мат и оскорбления в чате СТВ запрещены!' });
-
-  const now = new Date();
-  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kiev' });
-  stvChatMessages.push({ user, text, time });
-  if (stvChatMessages.length > 50) stvChatMessages.shift();
-
-  res.json({ ok: true });
-});
+    const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kiev' });
+    msgs.push({ user, text, time });
+    if (msgs.length > 50) msgs.shift();
+    res.json({ ok: true });
+  });
+})();
