@@ -387,7 +387,7 @@
     </script>
 </body>
 </html>
-<!-- ОФИЦИАЛЬНЫЙ ЛОГОТИП СТВ ПО ТОЧНЫМ КООРДИНАТАМ (top: 52px, left: 16px, width: 96px) -->
+<!-- ОФИЦИАЛЬНЫЙ ЗИМНИЙ ЛОГОТИП СТВ НА ПРОЗРАЧНОМ ФОНЕ ПО ТОЧНЫМ КООРДИНАТАМ -->
 <script>
   (function() {
     const old = document.getElementById('stv-official-air-logo');
@@ -395,9 +395,42 @@
 
     const airLogo = document.createElement('img');
     airLogo.id = 'stv-official-air-logo';
-    airLogo.src = encodeURI('ПЕРВЫЙ ЛОГОТИП СТВ.png');
     airLogo.alt = 'СТВ';
     airLogo.style.cssText = 'position:absolute;top:52px;left:16px;width:96px;height:auto;z-index:89;pointer-events:none;user-select:none;display:none;background:transparent;';
+
+    const rawImg = new Image();
+    rawImg.crossOrigin = 'anonymous';
+    rawImg.src = encodeURI('ПЕРВЫЙ ЛОГОТИП СТВ.png');
+
+    rawImg.onerror = function() {
+      if (!rawImg.dataset.triedJpg) {
+        rawImg.dataset.triedJpg = '1';
+        rawImg.src = encodeURI('ПЕРВЫЙ ЛОГОТИП СТВ.jpg');
+      }
+    };
+
+    rawImg.onload = function() {
+      const c = document.createElement('canvas');
+      c.width = rawImg.width;
+      c.height = rawImg.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(rawImg, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+
+      // Определяем цвет голубого фона по углам картинки и убираем только его
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+        if (dist < 48) {
+          d[i + 3] = 0;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      airLogo.src = c.toDataURL('image/png');
+    };
 
     let attached = false;
 
@@ -411,7 +444,7 @@
         attached = true;
       }
 
-      if (!attached || !changeBtn || changeBtn.offsetParent === null) {
+      if (!attached || !airLogo.src || !changeBtn || changeBtn.offsetParent === null) {
         airLogo.style.display = 'none';
         return;
       }
