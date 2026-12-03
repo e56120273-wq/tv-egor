@@ -387,18 +387,15 @@
     </script>
 </body>
 </html>
-<!-- ЛОГОТИП СТВ НА 100% ПРОЗРАЧНОМ ФОНЕ В ЛЕВОМ ВЕРХНЕМ УГЛУ (СВЕТИТСЯ ТОЛЬКО В ЭФИРЕ) -->
+<!-- ЛОГОТИП СТВ НАМЕРТВО ПОД КНОПКОЙ "СМЕНИТЬ КАНАЛ" (НЕ ДВИГАЕТСЯ, СВЕТИТСЯ ТОЛЬКО В ЭФИРЕ) -->
 <script>
   (function() {
-    document.querySelectorAll('.stv-logo-badge, #stv-corner-logo, #stv-broadcast-winter-logo, #stv-official-air-logo').forEach(el => el.remove());
-
-    const player = document.getElementById('tv-player-container');
-    const video = document.getElementById('tv-video');
-    if (!player || !video) return;
+    const old = document.getElementById('stv-official-air-logo');
+    if (old) old.remove();
 
     const airLogo = document.createElement('div');
     airLogo.id = 'stv-official-air-logo';
-    airLogo.style.cssText = 'position:absolute;top:56px;left:18px;width:96px;height:74px;z-index:88;pointer-events:none;user-select:none;display:none;background:transparent;';
+    airLogo.style.cssText = 'position:absolute;top:52px;left:15px;width:94px;height:72px;z-index:89;pointer-events:none;user-select:none;display:none;background:transparent;';
 
     airLogo.innerHTML = `
       <svg viewBox="0 0 220 170" width="100%" height="100%" style="background:transparent;overflow:visible;" xmlns="http://w3.org">
@@ -409,13 +406,11 @@
             <stop offset="100%" stop-color="#f5a638"/>
           </linearGradient>
         </defs>
-        <!-- Коричневая 3D-тень букв как на оригинале -->
         <g transform="rotate(-11 110 85)" fill="#8c5319" opacity="0.9">
           <path d="M58 58 C32 58 20 78 24 104 C28 130 48 142 72 136 L68 118 C54 121 44 113 42 100 C40 87 48 77 62 76 Z" transform="translate(6,7)"/>
           <path d="M68 38 L128 38 L128 56 L108 56 L108 124 L88 124 L88 56 L68 56 Z" transform="translate(6,7)"/>
           <path d="M126 52 L166 52 C184 52 194 60 194 72 C194 81 188 87 180 90 C191 93 198 101 198 112 C198 127 185 136 165 136 L126 136 Z" transform="translate(6,7)"/>
         </g>
-        <!-- Сами золотые буквы СТВ без какого-либо фона -->
         <g transform="rotate(-11 110 85)" fill="url(#stvPureGold)">
           <path d="M58 58 C32 58 20 78 24 104 C28 130 48 142 72 136 L68 118 C54 121 44 113 42 100 C40 87 48 77 62 76 Z"/>
           <path d="M68 38 L128 38 L128 56 L108 56 L108 124 L88 124 L88 56 L68 56 Z"/>
@@ -424,25 +419,33 @@
       </svg>
     `;
 
-    player.appendChild(airLogo);
+    let attached = false;
 
-    function checkAirState() {
-      const tech = document.getElementById('overlay-tech');
-      const off = document.getElementById('overlay-offline');
-      const afk = document.getElementById('overlay-afk');
-      const search = document.getElementById('overlay-searching');
-      const hasOverlay = [tech, off, afk, search].some(el => el && el.style.display !== 'none' && el.style.display !== '');
+    function updateLogoVisibility() {
+      const changeBtn = Array.from(document.querySelectorAll('button')).find(b =>
+        b.textContent && b.textContent.includes('Сменить канал')
+      );
 
-      if (video.src && !video.paused && !video.ended && !hasOverlay) {
-        airLogo.style.display = 'block';
-      } else {
-        airLogo.style.display = 'none';
+      // Прикрепляем логотип ОДИН РАЗ прямо внутрь того же блока, где стоит кнопка "Сменить канал"
+      if (changeBtn && !attached && changeBtn.parentElement) {
+        changeBtn.parentElement.appendChild(airLogo);
+        attached = true;
       }
+
+      if (!attached || !changeBtn || changeBtn.offsetParent === null) {
+        airLogo.style.display = 'none';
+        return;
+      }
+
+      const noBroadcast = Array.from(document.querySelectorAll('div')).some(el => {
+        if (el.offsetParent === null || el.id === 'stv-official-air-logo') return false;
+        const t = el.innerText || '';
+        return (t.includes('не вещает') || t.includes('НЕПОЛАДКИ') || t.includes('техническим причинам') || t.includes('Поиск сигнала') || t.includes('AFK')) && el.getBoundingClientRect().width > 200;
+      });
+
+      airLogo.style.display = noBroadcast ? 'none' : 'block';
     }
 
-    ['play', 'playing', 'pause', 'ended', 'emptied', 'loadeddata'].forEach(ev => {
-      video.addEventListener(ev, checkAirState);
-    });
-    setInterval(checkAirState, 300);
+    setInterval(updateLogoVisibility, 250);
   })();
 </script>
