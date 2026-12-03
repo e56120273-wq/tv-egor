@@ -387,37 +387,46 @@
     </script>
 </body>
 </html>
-<!-- ЛОГОТИП СТВ НАМЕРТВО ПОД КНОПКОЙ "СМЕНИТЬ КАНАЛ" (НЕ ДВИГАЕТСЯ, СВЕТИТСЯ ТОЛЬКО В ЭФИРЕ) -->
+<!-- ОРИГИНАЛЬНАЯ КАРТИНКА "ПЕРВЫЙ ЛОГОТИП СТВ.png" БЕЗ ФОНА НАМЕРТВО ПОД КНОПКОЙ "СМЕНИТЬ КАНАЛ" -->
 <script>
   (function() {
     const old = document.getElementById('stv-official-air-logo');
     if (old) old.remove();
 
-    const airLogo = document.createElement('div');
+    const airLogo = document.createElement('img');
     airLogo.id = 'stv-official-air-logo';
-    airLogo.style.cssText = 'position:absolute;top:52px;left:15px;width:94px;height:72px;z-index:89;pointer-events:none;user-select:none;display:none;background:transparent;';
+    airLogo.alt = 'СТВ';
+    airLogo.style.cssText = 'position:absolute;top:52px;left:15px;width:96px;height:auto;z-index:89;pointer-events:none;user-select:none;display:none;background:transparent;';
 
-    airLogo.innerHTML = `
-      <svg viewBox="0 0 220 170" width="100%" height="100%" style="background:transparent;overflow:visible;" xmlns="http://w3.org">
-        <defs>
-          <linearGradient id="stvPureGold" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#ffe082"/>
-            <stop offset="50%" stop-color="#ffca64"/>
-            <stop offset="100%" stop-color="#f5a638"/>
-          </linearGradient>
-        </defs>
-        <g transform="rotate(-11 110 85)" fill="#8c5319" opacity="0.9">
-          <path d="M58 58 C32 58 20 78 24 104 C28 130 48 142 72 136 L68 118 C54 121 44 113 42 100 C40 87 48 77 62 76 Z" transform="translate(6,7)"/>
-          <path d="M68 38 L128 38 L128 56 L108 56 L108 124 L88 124 L88 56 L68 56 Z" transform="translate(6,7)"/>
-          <path d="M126 52 L166 52 C184 52 194 60 194 72 C194 81 188 87 180 90 C191 93 198 101 198 112 C198 127 185 136 165 136 L126 136 Z" transform="translate(6,7)"/>
-        </g>
-        <g transform="rotate(-11 110 85)" fill="url(#stvPureGold)">
-          <path d="M58 58 C32 58 20 78 24 104 C28 130 48 142 72 136 L68 118 C54 121 44 113 42 100 C40 87 48 77 62 76 Z"/>
-          <path d="M68 38 L128 38 L128 56 L108 56 L108 124 L88 124 L88 56 L68 56 Z"/>
-          <path d="M126 52 L166 52 C184 52 194 60 194 72 C194 81 188 87 180 90 C191 93 198 101 198 112 C198 127 185 136 165 136 L126 136 Z M146 68 L146 85 L163 85 C171 85 175 81 175 76 C175 71 171 68 163 68 Z M146 100 L146 120 L165 120 C174 120 179 116 179 110 C179 104 174 100 165 100 Z"/>
-        </g>
-      </svg>
-    `;
+    const rawImg = new Image();
+    rawImg.crossOrigin = 'anonymous';
+    rawImg.src = encodeURI('ПЕРВЫЙ ЛОГОТИП СТВ.png');
+
+    rawImg.onerror = function() {
+      if (!rawImg.dataset.triedJpg) {
+        rawImg.dataset.triedJpg = '1';
+        rawImg.src = encodeURI('ПЕРВЫЙ ЛОГОТИП СТВ.jpg');
+      }
+    };
+
+    rawImg.onload = function() {
+      const c = document.createElement('canvas');
+      c.width = rawImg.width;
+      c.height = rawImg.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(rawImg, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        // Оставляем только золотые буквы и их коричневую 3D-тень, весь серый фон делаем прозрачным
+        const isGoldOrShadow = (r > b + 20) && (r > 65);
+        if (!isGoldOrShadow) d[i + 3] = 0;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      airLogo.src = c.toDataURL('image/png');
+    };
 
     let attached = false;
 
@@ -426,13 +435,12 @@
         b.textContent && b.textContent.includes('Сменить канал')
       );
 
-      // Прикрепляем логотип ОДИН РАЗ прямо внутрь того же блока, где стоит кнопка "Сменить канал"
       if (changeBtn && !attached && changeBtn.parentElement) {
         changeBtn.parentElement.appendChild(airLogo);
         attached = true;
       }
 
-      if (!attached || !changeBtn || changeBtn.offsetParent === null) {
+      if (!attached || !airLogo.src || !changeBtn || changeBtn.offsetParent === null) {
         airLogo.style.display = 'none';
         return;
       }
