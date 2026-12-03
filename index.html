@@ -860,3 +860,129 @@
     setInterval(loadChat, 2000);
   })();
 </script>
+<!-- ОТКЛЮЧАЕМ ПАРОЛЬ В "ВХОД В СТВ" И СРАЗУ ПУСКАЕМ ПО НИКУ + ЧАТ -->
+<script>
+  (function() {
+    // 1. Перехватываем кнопку "Далее →" в окне "Вход в СТВ": ввёл ник и сразу пустило!
+    function bypassPasswordStep() {
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach(btn => {
+        if (btn.textContent && btn.textContent.includes('Далее')) {
+          if (btn.dataset.stvFixed) return;
+          btn.dataset.stvFixed = '1';
+
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            // Находим поле ввода ника и сам чёрный экран входа
+            let box = btn.parentElement;
+            while (box && box !== document.body && !box.innerText.includes('Вход в СТВ')) {
+              box = box.parentElement;
+            }
+            const input = box ? box.querySelector('input') : document.querySelector('input');
+            const nick = (input && input.value.trim()) ? input.value.trim().slice(0, 15) : 'Зритель';
+
+            // Сохраняем ник везде, где его ждёт сайт и чат
+            localStorage.setItem('stv_simple_nick', nick);
+            localStorage.setItem('stv_user', nick);
+            localStorage.setItem('username', nick);
+            const chatNick = document.getElementById('stv-sc-nick');
+            if (chatNick) chatNick.value = nick;
+
+            // Убираем чёрный экран входа и открываем сам канал СТВ!
+            if (box) {
+              let overlay = box;
+              while (overlay.parentElement && overlay.parentElement !== document.body) {
+                overlay = overlay.parentElement;
+              }
+              overlay.style.display = 'none';
+            }
+          }, true);
+        }
+      });
+    }
+
+    bypassPasswordStep();
+    setInterval(bypassPasswordStep, 300);
+
+    // 2. Простой чат СТВ слева (остаётся на месте)
+    ['stv-chat-box', 'stv-chat-box-v2', 'stv-simple-chat'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    const html = `
+    <div id="stv-simple-chat" style="position: fixed; top: 295px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+      <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+        <span style="color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap;">💬 Чат СТВ</span>
+        <input id="stv-sc-nick" type="text" placeholder="Ваш ник (до 15)" maxlength="15" style="width: 115px; background: #111317; border: 1px solid #353a47; color: #ffd27d; font-size: 11px; padding: 3px 6px; border-radius: 6px; outline: none;">
+      </div>
+      <div id="stv-sc-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
+      <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
+        <input id="stv-sc-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
+        <button id="stv-sc-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
+      </div>
+    </div>`;
+
+    document.body.insertAdjacentHTML('beforeend', html);
+
+    const nickInput = document.getElementById('stv-sc-nick');
+    const msgInput = document.getElementById('stv-sc-input');
+    const sendBtn = document.getElementById('stv-sc-send');
+    const list = document.getElementById('stv-sc-list');
+
+    nickInput.value = localStorage.getItem('stv_simple_nick') || '';
+    nickInput.addEventListener('input', () => {
+      localStorage.setItem('stv_simple_nick', nickInput.value.slice(0, 15));
+    });
+
+    let lastCount = 0;
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    async function loadChat() {
+      try {
+        const res = await fetch('/api/simple-chat');
+        const msgs = await res.json();
+        if (!Array.isArray(msgs)) return;
+        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
+        list.innerHTML = msgs.map(m => `
+          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
+            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
+              <span style="color: #788296;">${escapeHtml(m.time)}</span>
+            </div>
+            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        if (msgs.length !== lastCount || wasAtBottom) {
+          list.scrollTop = list.scrollHeight;
+          lastCount = msgs.length;
+        }
+      } catch (e) {}
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      const user = (nickInput.value.trim() || 'Зритель').slice(0, 15);
+      if (!text) return;
+      msgInput.value = '';
+      try {
+        await fetch('/api/simple-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, text })
+        });
+        loadChat();
+      } catch (e) {}
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    msgInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+
+    loadChat();
+    setInterval(loadChat, 2000);
+  })();
+</script>
