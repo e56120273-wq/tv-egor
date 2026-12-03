@@ -92,3 +92,25 @@ app.get('/api/weather', (req, res) => {
     res.status(500).json({ error: err.message });
   });
 });
+// ЖИВОЙ ЧАТ ЗРИТЕЛЕЙ СТВ (до 600 символов, вставить в самый низ server.js)
+app.use(express.json());
+let stvChatMessages = [
+  { user: 'СТВ Бот', text: 'Добро пожаловать в прямой эфир СТВ! 🎬', time: 'Сейчас' }
+];
+
+app.get('/api/chat', (req, res) => {
+  res.json(stvChatMessages);
+});
+
+app.post('/api/chat', (req, res) => {
+  const user = String(req.body?.user || 'Зритель').trim().slice(0, 18);
+  const text = String(req.body?.text || '').trim().slice(0, 600);
+  if (!text) return res.status(400).json({ error: 'Пустое сообщение' });
+
+  const now = new Date();
+  const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kiev' });
+  stvChatMessages.push({ user: user || 'Зритель', text, time });
+  if (stvChatMessages.length > 50) stvChatMessages.shift();
+
+  res.json({ ok: true });
+});

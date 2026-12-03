@@ -645,3 +645,81 @@
     };
   })();
 </script>
+<!-- ЖИВОЙ ЧАТ СТВ В ЛЕВОЙ ПАНЕЛИ (до 600 символов, вставить перед </body>) -->
+<div id="stv-chat-box" style="position: fixed; top: 205px; left: 12px; bottom: 12px; width: 226px; background: #16181d; border: 1px solid #2b2f3a; border-radius: 12px; display: flex; flex-direction: column; z-index: 9998; font-family: Arial, sans-serif; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+  <!-- Шапка чата и ввод имени -->
+  <div style="background: #20242c; padding: 8px 10px; border-bottom: 1px solid #2b2f3a; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+    <span style="color: #fff; font-size: 12px; font-weight: bold;">💬 Чат эфира</span>
+    <input id="stv-chat-name" type="text" placeholder="Твоё имя" maxlength="16" style="width: 105px; background: #111317; border: 1px solid #353a47; color: #ffd27d; font-size: 11px; padding: 3px 6px; border-radius: 6px; outline: none;">
+  </div>
+
+  <!-- Окно сообщений -->
+  <div id="stv-chat-list" style="flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
+
+  <!-- Нижняя панель как в WhatsApp -->
+  <div style="background: #20242c; padding: 6px; border-top: 1px solid #2b2f3a; display: flex; gap: 5px; align-items: center;">
+    <input id="stv-chat-input" type="text" placeholder="Сообщение..." maxlength="600" style="flex: 1; min-width: 0; background: #2a2f3a; border: none; color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 16px; outline: none;">
+    <button id="stv-chat-send" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: #25D366; color: #fff; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">➤</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const nameInput = document.getElementById('stv-chat-name');
+    const msgInput = document.getElementById('stv-chat-input');
+    const sendBtn = document.getElementById('stv-chat-send');
+    const list = document.getElementById('stv-chat-list');
+
+    nameInput.value = localStorage.getItem('stv_chat_user') || '';
+    nameInput.addEventListener('input', () => localStorage.setItem('stv_chat_user', nameInput.value));
+
+    let lastCount = 0;
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    async function loadChat() {
+      try {
+        const res = await fetch('/api/chat');
+        const msgs = await res.json();
+        if (!Array.isArray(msgs)) return;
+        const wasAtBottom = list.scrollHeight - list.scrollTop <= list.clientHeight + 40;
+        list.innerHTML = msgs.map(m => `
+          <div style="background: #232732; padding: 6px 8px; border-radius: 10px; word-wrap: break-word;">
+            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+              <span style="color: #64b5f6; font-weight: bold;">${escapeHtml(m.user)}</span>
+              <span style="color: #788296;">${escapeHtml(m.time)}</span>
+            </div>
+            <div style="color: #f1f3f5; line-height: 1.3;">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        if (msgs.length !== lastCount || wasAtBottom) {
+          list.scrollTop = list.scrollHeight;
+          lastCount = msgs.length;
+        }
+      } catch (e) {}
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const user = nameInput.value.trim() || 'Зритель';
+      msgInput.value = '';
+      try {
+        await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, text })
+        });
+        loadChat();
+      } catch (e) {}
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    loadChat();
+    setInterval(loadChat, 2000);
+  })();
+</script>
